@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+*.tsbuildinfo
+
+# Environment variables & secrets
+.env
+.env.local
+.env.*.local
+
+# Runtime uploaded media (static initial gallery assets live in apps/frontend/public/images/)
+apps/backend/uploads/*
+!apps/backend/uploads/.gitkeep
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+apps/frontend/vite.config.js
+apps/frontend/vite.config.d.ts
