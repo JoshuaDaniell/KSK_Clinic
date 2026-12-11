@@ -105,8 +105,8 @@ export function PatientInfoPage() {
           </div>
 
           <div style={{ marginTop: '2.25rem', display: 'flex', gap: '0.875rem', flexWrap: 'wrap' }}>
-            <Link to="/departments" className="btn btn--navy">
-              Browse 14 Departments
+            <Link to="/services" className="btn btn--navy">
+              Explore Medical Services
             </Link>
             <Link to="/contact" className="btn btn--primary">
               Visit & Contact Details

@@ -375,18 +375,27 @@
 }
 
 .pillar-card {
-  background-color: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 1.5rem;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--transition-base), box-shadow var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.pillar-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(13, 148, 136, 0.35);
 }
 
 .pillar-card__icon {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-md);
-  background-color: rgba(13, 148, 136, 0.2);
-  color: var(--color-teal-light);
+  background-color: var(--color-teal-subtle);
+  color: var(--color-teal);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -396,14 +405,33 @@
 .pillar-card__title {
   font-size: var(--text-base);
   font-weight: 700;
-  color: var(--color-white);
+  color: var(--color-navy);
   margin-bottom: 0.5rem;
 }
 
 .pillar-card__desc {
   font-size: var(--text-sm);
+  color: var(--color-steel);
+  line-height: 1.65;
+}
+
+.section--navy .pillar-card {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+.section--navy .pillar-card__icon {
+  background-color: rgba(13, 148, 136, 0.2);
+  color: var(--color-teal-light);
+}
+
+.section--navy .pillar-card__title {
+  color: var(--color-white);
+}
+
+.section--navy .pillar-card__desc {
   color: #CBD5E1;
-  line-height: 1.6;
 }
 
 /* Feedback Standards Grid */

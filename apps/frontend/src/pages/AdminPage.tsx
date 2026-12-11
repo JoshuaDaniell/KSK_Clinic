@@ -9,14 +9,16 @@ import {
   Search,
   ShieldCheck,
   Trash2,
-  UserPlus,
   X,
 } from 'lucide-react';
 import { PageHero } from '../components/PageHero';
 import { AdminBlogManager } from '../components/admin/AdminBlogManager';
+import { AdminDoctorManager } from '../components/admin/AdminDoctorManager';
 import { AdminGalleryManager } from '../components/admin/AdminGalleryManager';
+import { AdminServiceManager } from '../components/admin/AdminServiceManager';
 import type { BlogCategory, BlogPostDetail } from '../data/blogs';
 import type { GalleryItem } from '../data/gallery';
+import type { MedicalServiceItem } from '../data/services';
 import {
   type AdminDashboardSummary,
   type AdminScheduleRule,
@@ -41,10 +43,11 @@ export function AdminPage() {
   const [loggingIn, setLoggingIn] = useState(false);
 
   const [activeTab, setActiveTab] = useState<
-    'appointments' | 'doctors' | 'schedules' | 'blogs' | 'gallery'
+    'appointments' | 'services' | 'doctors' | 'schedules' | 'blogs' | 'gallery'
   >('appointments');
   const [summary, setSummary] = useState<AdminDashboardSummary | null>(null);
   const [departments, setDepartments] = useState<ApiDepartment[]>([]);
+  const [services, setServices] = useState<MedicalServiceItem[]>([]);
   const [doctors, setDoctors] = useState<ApiDoctor[]>([]);
   const [appointments, setAppointments] = useState<AppointmentRecord[]>([]);
   const [schedules, setSchedules] = useState<AdminScheduleRule[]>([]);
@@ -71,14 +74,6 @@ export function AdminPage() {
     }>;
   } | null>(null);
 
-  // Add Doctor Form
-  const [newDocDeptId, setNewDocDeptId] = useState('');
-  const [newDocName, setNewDocName] = useState('');
-  const [newDocQual, setNewDocQual] = useState('');
-  const [newDocSpec, setNewDocSpec] = useState('');
-  const [newDocFee, setNewDocFee] = useState('');
-  const [newDocBio, setNewDocBio] = useState('');
-
   // Add Availability Form
   const [schedDeptId, setSchedDeptId] = useState('');
   const [schedDoctorId, setSchedDoctorId] = useState('');
@@ -102,6 +97,7 @@ export function AdminPage() {
           blogCatRes,
           blogPostsRes,
           galleryRes,
+          servicesRes,
         ] = await Promise.all([
           api.adminMe(activeToken),
           api.adminDashboard(activeToken),
@@ -118,6 +114,7 @@ export function AdminPage() {
           api.getBlogCategories(),
           api.adminGetBlogPosts(activeToken),
           api.adminGetGalleryImages(activeToken),
+          api.adminGetServices(activeToken),
         ]);
 
         setAdminUser(meRes.admin);
@@ -129,10 +126,8 @@ export function AdminPage() {
         setBlogCategories(blogCatRes.categories);
         setBlogPosts(blogPostsRes.posts);
         setGalleryImages(galleryRes.images);
+        setServices(servicesRes.services);
 
-        if (!newDocDeptId && deptRes.departments.length > 0) {
-          setNewDocDeptId(String(deptRes.departments[0].id));
-        }
         if (!schedDeptId && deptRes.departments.length > 0) {
           setSchedDeptId(String(deptRes.departments[0].id));
         }
@@ -146,7 +141,7 @@ export function AdminPage() {
         }
       }
     },
-    [searchTerm, filterDept, filterDoctor, filterStatus, filterDate, newDocDeptId, schedDeptId]
+    [searchTerm, filterDept, filterDoctor, filterStatus, filterDate, schedDeptId]
   );
 
   useEffect(() => {
@@ -193,38 +188,6 @@ export function AdminPage() {
       setDetailModal(res);
     } catch (err) {
       setPortalError(err instanceof Error ? err.message : 'Failed to load appointment details.');
-    }
-  };
-
-  const handleAddDoctor = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      setPortalError(null);
-      await api.adminCreateDoctor(token, {
-        departmentId: Number(newDocDeptId),
-        fullName: newDocName.trim(),
-        qualifications: newDocQual.trim(),
-        speciality: newDocSpec.trim(),
-        consultationFee: newDocFee ? Number(newDocFee) : null,
-        bio: newDocBio.trim() || undefined,
-      });
-      setNewDocName('');
-      setNewDocQual('');
-      setNewDocSpec('');
-      setNewDocFee('');
-      setNewDocBio('');
-      await loadPortalData(token);
-    } catch (err) {
-      setPortalError(err instanceof Error ? err.message : 'Failed to create doctor.');
-    }
-  };
-
-  const handleToggleDoctor = async (doc: ApiDoctor) => {
-    try {
-      await api.adminUpdateDoctor(token, doc.id, { isActive: !doc.isActive });
-      await loadPortalData(token);
-    } catch (err) {
-      setPortalError(err instanceof Error ? err.message : 'Failed to update doctor.');
     }
   };
 
@@ -406,6 +369,13 @@ export function AdminPage() {
                 </button>
                 <button
                   type="button"
+                  className={`filter-pill${activeTab === 'services' ? ' is-active' : ''}`}
+                  onClick={() => setActiveTab('services')}
+                >
+                  Medical Services ({services.length})
+                </button>
+                <button
+                  type="button"
                   className={`filter-pill${activeTab === 'schedules' ? ' is-active' : ''}`}
                   onClick={() => setActiveTab('schedules')}
                 >
@@ -457,7 +427,7 @@ export function AdminPage() {
                       value={filterDept}
                       onChange={(e) => setFilterDept(e.target.value)}
                     >
-                      <option value="">All Departments</option>
+                      <option value="">All Service Areas</option>
                       {departments.map((d) => (
                         <option key={d.id} value={d.id}>
                           {d.name}
@@ -523,7 +493,7 @@ export function AdminPage() {
                         <tr>
                           <th>Reference</th>
                           <th>Patient</th>
-                          <th>Department & Doctor</th>
+                          <th>Medical Service & Doctor</th>
                           <th>Date & Time</th>
                           <th>Status</th>
                           <th>Actions</th>
@@ -551,7 +521,7 @@ export function AdminPage() {
                                 </div>
                               </td>
                               <td>
-                                <div>{appt.departmentName}</div>
+                                <div>{appt.serviceTitle || appt.departmentName}</div>
                                 <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-steel)' }}>
                                   {appt.doctorName}
                                 </div>
@@ -627,140 +597,24 @@ export function AdminPage() {
 
               {/* TAB 2: DOCTORS */}
               {activeTab === 'doctors' && (
-                <div style={{ display: 'grid', gap: '1.5rem' }}>
-                  <div className="booking-panel">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-                      <UserPlus size={18} style={{ color: 'var(--color-teal)' }} />
-                      <h3 style={{ fontSize: 'var(--text-lg)' }}>Add Verified Clinic Doctor</h3>
-                    </div>
+                <AdminDoctorManager
+                  token={token}
+                  departments={departments}
+                  doctors={doctors}
+                  onRefresh={() => loadPortalData(token)}
+                  onError={(msg) => setPortalError(msg || null)}
+                />
+              )}
 
-                    <form onSubmit={handleAddDoctor} className="form-grid">
-                      <div className="form-field">
-                        <label className="form-label">Department *</label>
-                        <select
-                          className="form-select"
-                          value={newDocDeptId}
-                          onChange={(e) => setNewDocDeptId(e.target.value)}
-                          required
-                        >
-                          {departments.map((d) => (
-                            <option key={d.id} value={d.id}>
-                              {d.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="form-field">
-                        <label className="form-label">Doctor Full Name *</label>
-                        <input
-                          type="text"
-                          className="form-input"
-                          value={newDocName}
-                          onChange={(e) => setNewDocName(e.target.value)}
-                          placeholder="e.g., Dr. ..."
-                          required
-                        />
-                      </div>
-                      <div className="form-field">
-                        <label className="form-label">Qualifications *</label>
-                        <input
-                          type="text"
-                          className="form-input"
-                          value={newDocQual}
-                          onChange={(e) => setNewDocQual(e.target.value)}
-                          placeholder="e.g., MBBS, MS (Ortho)"
-                          required
-                        />
-                      </div>
-                      <div className="form-field">
-                        <label className="form-label">Speciality *</label>
-                        <input
-                          type="text"
-                          className="form-input"
-                          value={newDocSpec}
-                          onChange={(e) => setNewDocSpec(e.target.value)}
-                          placeholder="e.g., Orthopaedic & Joint Care"
-                          required
-                        />
-                      </div>
-                      <div className="form-field">
-                        <label className="form-label">Consultation Fee (₹ Optional)</label>
-                        <input
-                          type="number"
-                          min={0}
-                          className="form-input"
-                          value={newDocFee}
-                          onChange={(e) => setNewDocFee(e.target.value)}
-                        />
-                      </div>
-                      <div className="form-field">
-                        <label className="form-label">Short Clinical Bio (Optional)</label>
-                        <input
-                          type="text"
-                          className="form-input"
-                          value={newDocBio}
-                          onChange={(e) => setNewDocBio(e.target.value)}
-                        />
-                      </div>
-                      <div className="form-field form-field--full">
-                        <button type="submit" className="btn btn--primary" style={{ width: 'fit-content' }}>
-                          <Plus size={15} />
-                          <span>Save Doctor Profile</span>
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-
-                  <div className="table-wrap">
-                    <table className="admin-table">
-                      <thead>
-                        <tr>
-                          <th>Doctor</th>
-                          <th>Department</th>
-                          <th>Qualifications & Speciality</th>
-                          <th>Fee</th>
-                          <th>Status</th>
-                          <th>Action</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {doctors.length === 0 ? (
-                          <tr>
-                            <td colSpan={6} style={{ textAlign: 'center', padding: '1.5rem' }}>
-                              No verified doctor profiles added yet.
-                            </td>
-                          </tr>
-                        ) : (
-                          doctors.map((doc) => (
-                            <tr key={doc.id}>
-                              <td>
-                                <strong>{doc.fullName}</strong>
-                              </td>
-                              <td>{doc.departmentName}</td>
-                              <td>
-                                <div>{doc.qualifications}</div>
-                                <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-steel)' }}>
-                                  {doc.speciality}
-                                </div>
-                              </td>
-                              <td>{doc.consultationFee !== null ? `₹${doc.consultationFee}` : '—'}</td>
-                              <td>{doc.isActive ? 'Active' : 'Inactive'}</td>
-                              <td>
-                                <button
-                                  type="button"
-                                  className="mini-btn"
-                                  onClick={() => handleToggleDoctor(doc)}
-                                >
-                                  {doc.isActive ? 'Deactivate' : 'Activate'}
-                                </button>
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+              {/* TAB 2B: MEDICAL SERVICES */}
+              {activeTab === 'services' && (
+                <AdminServiceManager
+                  token={token}
+                  services={services}
+                  departments={departments}
+                  onRefresh={() => loadPortalData(token)}
+                  onError={(msg) => setPortalError(msg || null)}
+                />
               )}
 
               {/* TAB 3: SCHEDULES */}
@@ -776,7 +630,7 @@ export function AdminPage() {
 
                     <form onSubmit={handleAddSchedule} className="form-grid">
                       <div className="form-field">
-                        <label className="form-label">Department *</label>
+                        <label className="form-label">Service Scheduling Area *</label>
                         <select
                           className="form-select"
                           value={schedDeptId}
@@ -801,7 +655,7 @@ export function AdminPage() {
                           onChange={(e) => setSchedDoctorId(e.target.value)}
                         >
                           <option value="">
-                            Department General OPD (Clinic Assigns Doctor Later)
+                            Service General OPD (Clinic Assigns Doctor Later)
                           </option>
                           {doctors
                             .filter((d) => String(d.departmentId) === schedDeptId && d.isActive)
@@ -893,7 +747,7 @@ export function AdminPage() {
                     <table className="admin-table">
                       <thead>
                         <tr>
-                          <th>Department</th>
+                          <th>Service Scope</th>
                           <th>Doctor / Scope</th>
                           <th>Day</th>
                           <th>Session</th>
@@ -1029,8 +883,10 @@ export function AdminPage() {
                 </div>
               </div>
               <div>
-                <div className="summary-row__label">Department</div>
-                <div className="summary-row__value">{detailModal.appointment.departmentName}</div>
+                <div className="summary-row__label">Medical Service</div>
+                <div className="summary-row__value">
+                  {detailModal.appointment.serviceTitle || detailModal.appointment.departmentName}
+                </div>
               </div>
               <div>
                 <div className="summary-row__label">Doctor</div>

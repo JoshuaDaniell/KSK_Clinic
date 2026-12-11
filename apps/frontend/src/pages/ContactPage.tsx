@@ -1,5 +1,13 @@
-import { Building2, CalendarPlus, Clock, Info, MapPin, Navigation } from 'lucide-react';
+import {
+  Building2,
+  CalendarPlus,
+  Clock,
+  MapPin,
+  Navigation,
+  Phone,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ClinicMapCard } from '../components/ClinicMapCard';
 import { PageHero } from '../components/PageHero';
 import { VerifiedNotice } from '../components/VerifiedNotice';
 import { CLINIC_INFO } from '../data/clinic';
@@ -9,7 +17,7 @@ export function ContactPage() {
     <>
       <PageHero
         title="Contact Us"
-        subtitle="Visit K.S.K Orthocare Clinic at JB Estate, Avadi, Chennai for outpatient consultations, department guidance, and patient support."
+        subtitle="Visit K.S.K Orthocare Clinic at Alpha towers, 3, block 4, TNHB Mig V Block, Avadi, Chennai or call us directly for outpatient assistance."
         breadcrumbs={[{ label: 'Contact Us' }]}
         backgroundImage="/images/clinic/contact-hero-bg.jpg"
       />
@@ -19,7 +27,9 @@ export function ContactPage() {
           <div className="location-grid">
             <div className="contact-card">
               <div>
-                <p className="section-header__eyebrow">Clinic Reception & Address</p>
+                <p className="section-header__eyebrow">
+                  Clinic Reception & Address
+                </p>
                 <h2
                   style={{
                     fontSize: 'var(--text-2xl)',
@@ -30,9 +40,9 @@ export function ContactPage() {
                   {CLINIC_INFO.name}
                 </h2>
                 <p style={{ fontSize: 'var(--text-sm)' }}>
-                  Our outpatient clinic desk assists patients with registration,
-                  departmental direction across all 14 specialties, and verified
-                  consultant schedules.
+                  Our clinic front desk assists patients with appointment
+                  scheduling, medical service guidance, and diagnostic
+                  coordination.
                 </p>
 
                 <div className="contact-detail-list">
@@ -52,12 +62,23 @@ export function ContactPage() {
 
                   <div className="contact-detail">
                     <span className="contact-detail__icon">
-                      <Building2 size={18} aria-hidden="true" />
+                      <Phone size={18} aria-hidden="true" />
                     </span>
                     <div>
-                      <p className="contact-detail__label">Front-Desk Coordination</p>
+                      <p className="contact-detail__label">
+                        Clinic Telephone (Click to Call)
+                      </p>
                       <p className="contact-detail__value">
-                        {CLINIC_INFO.receptionNotice}
+                        <a
+                          href={CLINIC_INFO.phoneHref}
+                          style={{
+                            color: 'var(--color-teal-hover)',
+                            fontWeight: 700,
+                            fontSize: 'var(--text-base)',
+                          }}
+                        >
+                          {CLINIC_INFO.phoneDisplay}
+                        </a>
                       </p>
                     </div>
                   </div>
@@ -67,10 +88,23 @@ export function ContactPage() {
                       <Clock size={18} aria-hidden="true" />
                     </span>
                     <div>
-                      <p className="contact-detail__label">Specialist Availability</p>
+                      <p className="contact-detail__label">Opening Hours</p>
                       <p className="contact-detail__value">
-                        Verified department consultation hours are confirmed
-                        directly at the JB Estate reception desk.
+                        {CLINIC_INFO.openingHoursNotice}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="contact-detail">
+                    <span className="contact-detail__icon">
+                      <Building2 size={18} aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="contact-detail__label">
+                        Front-Desk Coordination
+                      </p>
+                      <p className="contact-detail__value">
+                        {CLINIC_INFO.receptionNotice}
                       </p>
                     </div>
                   </div>
@@ -78,15 +112,22 @@ export function ContactPage() {
               </div>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.875rem' }}>
-                <Link to="/book-appointment" className="btn btn--primary">
+                <a href={CLINIC_INFO.phoneHref} className="btn btn--primary">
+                  <Phone size={15} aria-hidden="true" />
+                  <span>Call {CLINIC_INFO.phoneDisplay}</span>
+                </a>
+                <a
+                  href={CLINIC_INFO.directionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--navy"
+                >
+                  <Navigation size={15} aria-hidden="true" />
+                  <span>Google Maps Directions</span>
+                </a>
+                <Link to="/book-appointment" className="btn btn--outline">
                   <CalendarPlus size={15} aria-hidden="true" />
                   <span>Book Appointment</span>
-                </Link>
-                <Link to="/departments" className="btn btn--navy">
-                  Explore 14 Departments
-                </Link>
-                <Link to="/patient-information" className="btn btn--outline">
-                  What to Bring to Clinic
                 </Link>
               </div>
             </div>
@@ -98,12 +139,10 @@ export function ContactPage() {
                   <Navigation size={13} aria-hidden="true" />
                   <span>Clinic Location Guide</span>
                 </span>
-                <h3>JB Estate, Avadi, Chennai</h3>
+                <h3>Alpha towers, TNHB Mig V Block</h3>
                 <p>
-                  K.S.K Orthocare Clinic is located at 12, 1st Main Road, JB
-                  Estate, Avadi, Chennai, Tamil Nadu – 600054. Designed for
-                  convenient local outpatient visits across Avadi and adjoining
-                  West Chennai neighbourhoods.
+                  {CLINIC_INFO.fullAddress}. Designed for convenient outpatient
+                  visits across Avadi and adjoining West Chennai neighbourhoods.
                 </p>
 
                 <div
@@ -118,35 +157,60 @@ export function ContactPage() {
                     gap: '0.75rem',
                   }}
                 >
-                  <Info
+                  <Building2
                     size={18}
-                    style={{ color: 'var(--color-teal-light)', flexShrink: 0, marginTop: '2px' }}
+                    style={{
+                      color: 'var(--color-teal-light)',
+                      flexShrink: 0,
+                      marginTop: '2px',
+                    }}
                     aria-hidden="true"
                   />
-                  <p style={{ fontSize: 'var(--text-xs)', color: '#E2E8F0', margin: 0 }}>
-                    You can submit an online appointment request across any of our
-                    14 departments or visit our JB Estate reception desk directly
-                    for walk-in registration.
+                  <p
+                    style={{
+                      fontSize: 'var(--text-xs)',
+                      color: '#E2E8F0',
+                      margin: 0,
+                    }}
+                  >
+                    Request an online outpatient appointment across any of our 13
+                    Medical Services or telephone {CLINIC_INFO.phoneDisplay} for
+                    walk-in or home-visit coordination.
                   </p>
                 </div>
+
+                <ClinicMapCard />
               </div>
 
               <div className="location-landmarks">
                 <div>
-                  <p className="location-landmark__label">Street</p>
-                  <p className="location-landmark__val">1st Main Road, No. 12</p>
+                  <p className="location-landmark__label">Building</p>
+                  <p className="location-landmark__val">
+                    Alpha towers, 3, block 4
+                  </p>
                 </div>
                 <div>
-                  <p className="location-landmark__label">Area</p>
-                  <p className="location-landmark__val">JB Estate, Avadi</p>
+                  <p className="location-landmark__label">Neighbourhood</p>
+                  <p className="location-landmark__val">
+                    TNHB Mig V Block
+                  </p>
                 </div>
                 <div>
-                  <p className="location-landmark__label">City & State</p>
-                  <p className="location-landmark__val">Chennai, Tamil Nadu</p>
+                  <p className="location-landmark__label">City & PIN</p>
+                  <p className="location-landmark__val">
+                    Avadi, Chennai 600054
+                  </p>
                 </div>
                 <div>
-                  <p className="location-landmark__label">PIN Code</p>
-                  <p className="location-landmark__val">600054</p>
+                  <p className="location-landmark__label">Telephone</p>
+                  <p className="location-landmark__val">
+                    <a
+                      href={CLINIC_INFO.phoneHref}
+                      style={{ color: '#FFFFFF', textDecoration: 'underline' }}
+                    >
+                      {CLINIC_INFO.phoneDisplay}
+                    </a>
+                  </p>
                 </div>
               </div>
             </div>
@@ -155,7 +219,7 @@ export function ContactPage() {
           <div style={{ marginTop: '2rem' }}>
             <VerifiedNotice
               title="Accurate Clinic Information Commitment"
-              message="Official clinic telephone numbers, email addresses, and individual consultant timings will be displayed here only once formally verified by clinic administration."
+              message="Published details match K.S.K Orthocare Clinic's official printed brochure. Unverified timings or unconfirmed procedures are not invented."
             />
           </div>
         </div>

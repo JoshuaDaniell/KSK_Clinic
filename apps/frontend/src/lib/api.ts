@@ -1,5 +1,7 @@
 import type { BlogCategory, BlogPostDetail, BlogPostSummary } from '../data/blogs';
 import type { GalleryItem } from '../data/gallery';
+import type { MedicalServiceItem } from '../data/services';
+import type { YoutubeVideoItem } from '../data/youtube';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
@@ -15,17 +17,27 @@ export interface ApiDepartment {
 
 export interface ApiDoctor {
   id: number;
+  slug: string | null;
   departmentId: number;
   departmentName: string;
   departmentSlug?: string;
   fullName: string;
+  designation: string | null;
   qualifications: string;
   speciality: string;
+  fellowship: string | null;
+  tnmcRegNo: string | null;
   bio: string | null;
   profileImageUrl: string | null;
   consultationFee: number | null;
   hasConfiguredSchedule?: boolean;
   isActive?: boolean;
+  confirmedSchedule?: Array<{
+    dayOfWeek: number;
+    sessionType: 'Morning' | 'Evening';
+    startTime: string;
+    endTime: string;
+  }>;
 }
 
 export interface ApiTimeSlot {
@@ -73,6 +85,8 @@ export interface AppointmentRecord {
   email: string | null;
   departmentId: number;
   departmentName: string;
+  serviceId?: number | null;
+  serviceTitle?: string | null;
   doctorId: number | null;
   doctorName: string;
   doctorQualifications: string | null;
@@ -86,6 +100,7 @@ export interface CreateAppointmentPayload {
   mobileNumber: string;
   email?: string;
   departmentId: number;
+  serviceId?: number | null;
   doctorId?: number | null;
   appointmentDate: string;
   appointmentTime: string;
@@ -113,6 +128,8 @@ export interface AdminScheduleRule {
   id: number;
   departmentId: number;
   departmentName: string;
+  serviceId?: number | null;
+  serviceTitle?: string | null;
   doctorId: number | null;
   doctorName: string;
   dayOfWeek: number;
@@ -168,6 +185,26 @@ export const api = {
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
     return request<{ doctors: ApiDoctor[] }>(`/doctors${suffix}`);
   },
+
+  getDoctorBySlug: (slug: string) =>
+    request<{ doctor: ApiDoctor }>(`/doctors/${encodeURIComponent(slug)}`),
+
+  getServices: () => request<{ services: MedicalServiceItem[] }>('/services'),
+
+  getServiceBySlug: (slug: string) =>
+    request<{
+      service: MedicalServiceItem;
+      relatedServices: Array<{
+        id: number;
+        slug: string;
+        title: string;
+        subtitle: string | null;
+        shortDescription: string;
+        imageUrl: string | null;
+        imageAlt: string | null;
+      }>;
+      doctors: ApiDoctor[];
+    }>(`/services/${encodeURIComponent(slug)}`),
 
   getAvailability: (params: {
     departmentId: number;
@@ -234,6 +271,7 @@ export const api = {
     filters?: {
       search?: string;
       departmentId?: string;
+      serviceId?: string;
       doctorId?: string;
       status?: string;
       date?: string;
@@ -242,6 +280,7 @@ export const api = {
     const qs = new URLSearchParams();
     if (filters?.search) qs.set('search', filters.search);
     if (filters?.departmentId) qs.set('departmentId', filters.departmentId);
+    if (filters?.serviceId) qs.set('serviceId', filters.serviceId);
     if (filters?.doctorId) qs.set('doctorId', filters.doctorId);
     if (filters?.status) qs.set('status', filters.status);
     if (filters?.date) qs.set('date', filters.date);
@@ -319,12 +358,17 @@ export const api = {
     token: string,
     payload: {
       departmentId: number;
+      slug?: string;
       fullName: string;
+      designation?: string | null;
       qualifications: string;
       speciality: string;
+      fellowship?: string | null;
+      tnmcRegNo?: string | null;
       bio?: string;
-      profileImageUrl?: string;
+      profileImageUrl?: string | null;
       consultationFee?: number | null;
+      isActive?: boolean;
     }
   ) =>
     request<{ doctor: ApiDoctor }>('/admin/doctors', {
@@ -337,16 +381,116 @@ export const api = {
     token: string,
     id: number,
     payload: Partial<{
-      isActive: boolean;
-      consultationFee: number | null;
+      departmentId: number;
+      slug: string;
+      fullName: string;
+      designation: string | null;
       qualifications: string;
       speciality: string;
+      fellowship: string | null;
+      tnmcRegNo: string | null;
+      bio: string;
+      profileImageUrl: string | null;
+      consultationFee: number | null;
+      isActive: boolean;
     }>
   ) =>
     request<{ doctor: ApiDoctor }>(`/admin/doctors/${id}`, {
       method: 'PATCH',
       headers: authHeaders(token),
       body: JSON.stringify(payload),
+    }),
+
+  adminUploadDoctorImage: async (token: string, file: File) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    const res = await fetch(`${API_BASE}/admin/doctors/upload-image`, {
+      method: 'POST',
+      headers: authHeaders(token),
+      body: formData,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new ApiError(res.status, data.error || 'Doctor portrait upload failed.');
+    }
+    return data as { imageUrl: string };
+  },
+
+  adminGetServices: (token: string) =>
+    request<{ services: MedicalServiceItem[] }>('/services/admin/all', {
+      headers: authHeaders(token),
+    }),
+
+  adminUploadServiceImage: async (token: string, file: File) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    const res = await fetch(`${API_BASE}/services/admin/upload-image`, {
+      method: 'POST',
+      headers: authHeaders(token),
+      body: formData,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new ApiError(res.status, data.error || 'Service image upload failed.');
+    }
+    return data as { imageUrl: string };
+  },
+
+  adminCreateService: (
+    token: string,
+    payload: {
+      title: string;
+      slug?: string;
+      subtitle?: string | null;
+      shortDescription: string;
+      overview: string;
+      whatItInvolves: string[];
+      whenToSeekCare: string[];
+      facilitiesNote?: string | null;
+      imageUrl?: string | null;
+      imageAlt?: string | null;
+      linkedDepartmentId?: number | null;
+      displayOrder?: number;
+      isFeatured?: boolean;
+      isPublished?: boolean;
+    }
+  ) =>
+    request<{ service: { id: number; slug: string } }>('/services/admin', {
+      method: 'POST',
+      headers: authHeaders(token),
+      body: JSON.stringify(payload),
+    }),
+
+  adminUpdateService: (
+    token: string,
+    id: number,
+    payload: Partial<{
+      title: string;
+      slug: string;
+      subtitle: string | null;
+      shortDescription: string;
+      overview: string;
+      whatItInvolves: string[];
+      whenToSeekCare: string[];
+      facilitiesNote: string | null;
+      imageUrl: string | null;
+      imageAlt: string | null;
+      linkedDepartmentId: number | null;
+      displayOrder: number;
+      isFeatured: boolean;
+      isPublished: boolean;
+    }>
+  ) =>
+    request<{ message: string }>(`/services/admin/${id}`, {
+      method: 'PATCH',
+      headers: authHeaders(token),
+      body: JSON.stringify(payload),
+    }),
+
+  adminDeleteService: (token: string, id: number) =>
+    request<{ message: string }>(`/services/admin/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders(token),
     }),
 
   adminGetAvailability: (token: string) =>
@@ -558,4 +702,10 @@ export const api = {
       method: 'DELETE',
       headers: authHeaders(token),
     }),
+
+  // Official YouTube channel videos
+  getYoutubeVideos: () =>
+    request<{ source: 'youtube_api' | 'database'; videos: YoutubeVideoItem[] }>(
+      '/youtube/videos'
+    ),
 };

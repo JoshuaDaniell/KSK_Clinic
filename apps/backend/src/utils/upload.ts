@@ -11,6 +11,10 @@ const __dirname = path.dirname(__filename);
 export const UPLOADS_ROOT = path.resolve(__dirname, '../../uploads');
 export const BLOG_UPLOADS_DIR = path.join(UPLOADS_ROOT, 'blog');
 export const GALLERY_UPLOADS_DIR = path.join(UPLOADS_ROOT, 'gallery');
+export const DOCTORS_UPLOADS_DIR = path.join(UPLOADS_ROOT, 'doctors');
+export const SERVICES_UPLOADS_DIR = path.join(UPLOADS_ROOT, 'services');
+
+export type UploadBucket = 'blog' | 'gallery' | 'doctors' | 'services';
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -32,11 +36,9 @@ export const imageUploadMiddleware = multer({
 
 function detectImageExtension(buffer: Buffer): '.jpg' | '.png' | '.webp' | null {
   if (buffer.length < 12) return null;
-  // JPEG: FF D8 FF
   if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
     return '.jpg';
   }
-  // PNG: 89 50 4E 47 0D 0A 1A 0A
   if (
     buffer[0] === 0x89 &&
     buffer[1] === 0x50 &&
@@ -45,7 +47,6 @@ function detectImageExtension(buffer: Buffer): '.jpg' | '.png' | '.webp' | null 
   ) {
     return '.png';
   }
-  // WebP: RIFF....WEBP
   if (
     buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
     buffer.subarray(8, 12).toString('ascii') === 'WEBP'
@@ -55,16 +56,29 @@ function detectImageExtension(buffer: Buffer): '.jpg' | '.png' | '.webp' | null 
   return null;
 }
 
+export function getBucketDirectory(bucket: UploadBucket): string {
+  switch (bucket) {
+    case 'blog':
+      return BLOG_UPLOADS_DIR;
+    case 'gallery':
+      return GALLERY_UPLOADS_DIR;
+    case 'doctors':
+      return DOCTORS_UPLOADS_DIR;
+    case 'services':
+      return SERVICES_UPLOADS_DIR;
+  }
+}
+
 export async function saveValidatedImage(
   file: Express.Multer.File,
-  bucket: 'blog' | 'gallery'
+  bucket: UploadBucket
 ): Promise<{ filename: string; apiUrl: string }> {
   const ext = detectImageExtension(file.buffer);
   if (!ext) {
     throw new HttpError(400, 'Uploaded file is not a valid JPEG, PNG, or WebP image.');
   }
 
-  const targetDir = bucket === 'blog' ? BLOG_UPLOADS_DIR : GALLERY_UPLOADS_DIR;
+  const targetDir = getBucketDirectory(bucket);
   await fs.mkdir(targetDir, { recursive: true });
 
   const safeName = `${bucket}-${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;

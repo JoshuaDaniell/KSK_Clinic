@@ -1,19 +1,29 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, CalendarPlus, ChevronDown, MapPin, Menu, X } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarPlus,
+  ChevronDown,
+  MapPin,
+  Menu,
+  Phone,
+  X,
+} from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { CLINIC_INFO } from '../data/clinic';
-import { DEPARTMENTS } from '../data/departments';
+import { OFFICIAL_SERVICES } from '../data/services';
 import { ClinicLogo } from './ClinicLogo';
-import { DepartmentIcon } from './DepartmentIcon';
+import { ServiceIcon } from './ServiceIcon';
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [deptDropdownOpen, setDeptDropdownOpen] = useState(false);
+  const [serviceDropdownOpen, setServiceDropdownOpen] = useState(false);
+  const [mobileServicesExpanded, setMobileServicesExpanded] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     setMobileOpen(false);
-    setDeptDropdownOpen(false);
+    setServiceDropdownOpen(false);
+    setMobileServicesExpanded(false);
   }, [location.pathname]);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -25,7 +35,8 @@ export function Header() {
   const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
     `mobile-drawer__link${isActive ? ' is-active' : ''}`;
 
-  const isDepartmentRoute = location.pathname.startsWith('/departments');
+  const isServiceRoute = location.pathname.startsWith('/services');
+  const isDoctorRoute = location.pathname.startsWith('/doctors');
   const isBlogRoute = location.pathname.startsWith('/blogs');
 
   return (
@@ -35,6 +46,16 @@ export function Header() {
           <div className="top-bar__location">
             <MapPin size={14} aria-hidden="true" />
             <span>{CLINIC_INFO.fullAddress}</span>
+            <span aria-hidden="true" style={{ opacity: 0.45 }}>
+              |
+            </span>
+            <Phone size={13} aria-hidden="true" />
+            <a
+              href={CLINIC_INFO.phoneHref}
+              style={{ color: 'inherit', fontWeight: 600 }}
+            >
+              {CLINIC_INFO.phoneDisplay}
+            </a>
           </div>
 
           <nav className="top-bar__links" aria-label="Clinic utility links">
@@ -72,42 +93,42 @@ export function Header() {
 
             <div
               className="nav-item nav-item--has-dropdown"
-              onMouseEnter={() => setDeptDropdownOpen(true)}
-              onMouseLeave={() => setDeptDropdownOpen(false)}
+              onMouseEnter={() => setServiceDropdownOpen(true)}
+              onMouseLeave={() => setServiceDropdownOpen(false)}
             >
               <Link
-                to="/departments"
-                className={`nav-link${isDepartmentRoute ? ' is-active' : ''}`}
-                aria-expanded={deptDropdownOpen}
+                to="/services"
+                className={`nav-link${isServiceRoute ? ' is-active' : ''}`}
+                aria-expanded={serviceDropdownOpen}
               >
-                <span>Departments</span>
+                <span>Medical Services</span>
                 <ChevronDown size={14} aria-hidden="true" />
               </Link>
 
               <div
-                className={`nav-dropdown${deptDropdownOpen ? ' is-open' : ''}`}
+                className={`nav-dropdown${serviceDropdownOpen ? ' is-open' : ''}`}
                 role="region"
-                aria-label="14 Medical Departments"
+                aria-label="Official Medical Services"
               >
                 <div className="nav-dropdown__header">
                   <span className="nav-dropdown__title">
-                    14 Multispeciality Departments
+                    Medical Services ({OFFICIAL_SERVICES.length})
                   </span>
-                  <Link to="/departments" className="nav-dropdown__all">
-                    <span>View All Departments</span>
+                  <Link to="/services" className="nav-dropdown__all">
+                    <span>View All Services</span>
                     <ArrowRight size={13} aria-hidden="true" />
                   </Link>
                 </div>
 
                 <div className="nav-dropdown__grid">
-                  {DEPARTMENTS.map((dept) => (
+                  {OFFICIAL_SERVICES.map((service) => (
                     <Link
-                      key={dept.id}
-                      to={`/departments/${dept.slug}`}
+                      key={service.slug}
+                      to={`/services/${service.slug}`}
                       className="nav-dropdown__link"
                     >
-                      <DepartmentIcon icon={dept.icon} size={15} />
-                      <span>{dept.name}</span>
+                      <ServiceIcon slug={service.slug} size={15} />
+                      <span>{service.title}</span>
                     </Link>
                   ))}
                 </div>
@@ -115,15 +136,12 @@ export function Header() {
             </div>
 
             <div className="nav-item">
-              <NavLink to="/doctors" className={navLinkClass}>
+              <Link
+                to="/doctors"
+                className={`nav-link${isDoctorRoute ? ' is-active' : ''}`}
+              >
                 Doctors
-              </NavLink>
-            </div>
-
-            <div className="nav-item">
-              <NavLink to="/services" className={navLinkClass}>
-                Services
-              </NavLink>
+              </Link>
             </div>
 
             <div className="nav-item">
@@ -180,14 +198,44 @@ export function Header() {
               <NavLink to="/about" className={mobileLinkClass}>
                 About Us
               </NavLink>
-              <NavLink to="/departments" className={mobileLinkClass}>
-                Departments (14 Specialties)
-              </NavLink>
+              <div className="mobile-services-group">
+                <div className="mobile-services-row">
+                  <NavLink to="/services" className={mobileLinkClass} style={{ flex: 1 }}>
+                    Medical Services
+                  </NavLink>
+                  <button
+                    type="button"
+                    className="mobile-services-toggle"
+                    aria-expanded={mobileServicesExpanded}
+                    aria-label="Toggle Medical Services links"
+                    onClick={() => setMobileServicesExpanded((prev) => !prev)}
+                  >
+                    <ChevronDown
+                      size={16}
+                      style={{
+                        transform: mobileServicesExpanded ? 'rotate(180deg)' : 'none',
+                        transition: 'transform 180ms ease',
+                      }}
+                    />
+                  </button>
+                </div>
+                {mobileServicesExpanded && (
+                  <div className="mobile-services-sublist">
+                    {OFFICIAL_SERVICES.map((service) => (
+                      <Link
+                        key={service.slug}
+                        to={`/services/${service.slug}`}
+                        className="mobile-services-sublink"
+                      >
+                        <ServiceIcon slug={service.slug} size={14} />
+                        <span>{service.title}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
               <NavLink to="/doctors" className={mobileLinkClass}>
                 Doctors
-              </NavLink>
-              <NavLink to="/services" className={mobileLinkClass}>
-                Services
               </NavLink>
               <NavLink to="/blogs" className={mobileLinkClass}>
                 Health Insights

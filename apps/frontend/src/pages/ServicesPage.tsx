@@ -1,86 +1,309 @@
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  CalendarPlus,
+  CheckCircle2,
+  Phone,
+  Search,
+  Stethoscope,
+  X,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { PageHero } from '../components/PageHero';
 import { SectionHeader } from '../components/SectionHeader';
-import { getRelatedDepartments } from '../data/departments';
-import { CLINICAL_SERVICES } from '../data/services';
+import { ServiceIcon } from '../components/ServiceIcon';
+import { CLINIC_INFO, DIAGNOSTIC_HIGHLIGHTS } from '../data/clinic';
+import { type MedicalServiceItem, OFFICIAL_SERVICES } from '../data/services';
+import { api } from '../lib/api';
 
 export function ServicesPage() {
+  const [services, setServices] = useState<MedicalServiceItem[]>(OFFICIAL_SERVICES);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    api
+      .getServices()
+      .then((res) => {
+        if (active && res.services.length > 0) {
+          setServices(res.services);
+        }
+      })
+      .catch(() => {
+        // Fallback to static official services when backend DB is offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filteredServices = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return services;
+    return services.filter((service) => {
+      const haystack = [
+        service.title,
+        service.subtitle ?? '',
+        service.shortDescription,
+        service.overview,
+        service.whatItInvolves.join(' '),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [searchQuery, services]);
+
+  const scrollToServicesList = () => {
+    const target = document.getElementById('medical-services-catalog');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <>
-      <PageHero
-        title="Clinical Services"
-        subtitle="Integrated outpatient care pathways spanning orthopaedic assessment, physiotherapy rehabilitation, family medicine, and chronic disease support."
-        breadcrumbs={[{ label: 'Services' }]}
-      />
+      <section className="services-hero">
+        <div className="container services-hero__grid">
+          <div className="services-hero__content">
+            <div className="hero__eyebrow">
+              <Stethoscope size={15} aria-hidden="true" />
+              <span>K.S.K Orthocare Clinic • Medical Services</span>
+            </div>
+            <h1 className="services-hero__title">
+              Comprehensive Healthcare, Focused on You
+            </h1>
+            <p className="services-hero__subtitle">
+              Explore the medical services and healthcare support available at K.S.K
+              Orthocare Clinic.
+            </p>
+            <div className="services-hero__actions">
+              <button
+                type="button"
+                onClick={scrollToServicesList}
+                className="btn btn--primary"
+              >
+                <span>Explore Services</span>
+                <ArrowRight size={17} aria-hidden="true" />
+              </button>
+              <Link to="/book-appointment" className="btn btn--navy">
+                <CalendarPlus size={16} aria-hidden="true" />
+                <span>Book Appointment</span>
+              </Link>
+              <Link to="/contact" className="btn btn--secondary">
+                <Phone size={16} aria-hidden="true" />
+                <span>Contact Clinic</span>
+              </Link>
+            </div>
+          </div>
 
-      <section className="section section--alabaster">
-        <div className="container">
-          <SectionHeader
-            eyebrow="Care Pathways"
-            title="Coordinated Outpatient Healthcare Services"
-            lead="Each service group brings together relevant medical departments so patients receive coherent diagnosis, treatment guidance, and follow-up support."
-          />
-
-          <div className="services-grid">
-            {CLINICAL_SERVICES.map((service) => {
-              const linkedDepts = getRelatedDepartments(service.linkedDepartmentSlugs);
-              return (
-                <article key={service.id} className="service-card">
-                  <p className="service-card__sub">{service.subtitle}</p>
-                  <h2 className="service-card__title">{service.title}</h2>
-                  <p className="service-card__desc">{service.description}</p>
-
-                  <ul
-                    className="feature-list"
-                    style={{ marginTop: 0, marginBottom: '1.25rem', gap: '0.6rem' }}
-                  >
-                    {service.includedServices.map((item) => (
-                      <li key={item} className="feature-list__item">
-                        <CheckCircle2 size={16} aria-hidden="true" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="service-card__tags">
-                    {linkedDepts.map((dept) => (
-                      <Link
-                        key={dept.id}
-                        to={`/departments/${dept.slug}`}
-                        className="service-dept-chip"
-                      >
-                        <span>{dept.name}</span>
-                        <ArrowRight size={12} aria-hidden="true" />
-                      </Link>
-                    ))}
-                  </div>
-                </article>
-              );
-            })}
+          <div className="services-hero__media">
+            <img
+              src="/images/clinic/clinic-director-desk.jpg"
+              alt="Consultant evaluation and medical services at K.S.K Orthocare Clinic"
+            />
           </div>
         </div>
       </section>
 
-      <section className="section section--white">
-        <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1.5rem' }}>
-          <div style={{ maxWidth: '640px' }}>
-            <p className="section-header__eyebrow">Need Guidance?</p>
-            <h2 style={{ fontSize: 'var(--text-2xl)', marginBottom: '0.5rem' }}>
-              Not sure which department fits your concern?
-            </h2>
-            <p style={{ fontSize: 'var(--text-sm)' }}>
-              Our General Physician unit or JB Estate reception desk can help guide
-              you to the right specialist department during your clinic visit.
+      <section id="medical-services-catalog" className="section section--alabaster">
+        <div className="container">
+          <SectionHeader
+            eyebrow="Official Clinical Directory"
+            title="13 Medical Services Under One Roof"
+            lead="Accurate orthopaedic, trauma, medical, diagnostic, and support care structured for patients and families in Avadi and West Chennai."
+          />
+
+          <div className="services-search-toolbar">
+            <div className="services-search-box">
+              <Search size={17} className="services-search-box__icon" aria-hidden="true" />
+              <input
+                type="search"
+                className="form-input services-search-box__input"
+                placeholder="Search services (e.g. Fracture, PRP, X-Ray, ECG, Spine, Pediatric, Ambulance)..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search medical services"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="services-search-box__clear"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+
+            <p className="services-search-count">
+              Showing <strong>{filteredServices.length}</strong> of{' '}
+              <strong>{services.length}</strong> Medical Services
             </p>
           </div>
-          <div style={{ display: 'flex', gap: '0.875rem', flexWrap: 'wrap' }}>
-            <Link to="/departments/general-physician" className="btn btn--navy">
-              General Physician Care
-            </Link>
-            <Link to="/contact" className="btn btn--primary">
-              Contact Clinic
-            </Link>
+
+          {filteredServices.length === 0 ? (
+            <div className="info-card" style={{ textAlign: 'center', padding: '2.5rem 1.5rem' }}>
+              <h3 style={{ marginBottom: '0.5rem' }}>
+                No matching medical services found
+              </h3>
+              <p
+                style={{
+                  fontSize: 'var(--text-sm)',
+                  color: 'var(--color-steel)',
+                  maxWidth: '460px',
+                  margin: '0 auto 1.25rem',
+                }}
+              >
+                Try another keyword such as &ldquo;Fracture&rdquo;,
+                &ldquo;Joint Pain&rdquo;, &ldquo;Physiotherapy&rdquo;, or
+                &ldquo;Diagnostic&rdquo;, or reset the search to see all 13 services.
+              </p>
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={() => setSearchQuery('')}
+              >
+                Show All {services.length} Services
+              </button>
+            </div>
+          ) : (
+            <div className="medical-services-grid">
+              {filteredServices.map((service) => (
+                <article key={service.slug} className="medical-service-card">
+                  <Link
+                    to={`/services/${service.slug}`}
+                    className="medical-service-card__media"
+                  >
+                    <img
+                      src={
+                        service.imageUrl || `/images/services/${service.slug}.jpg`
+                      }
+                      alt={service.imageAlt || service.title}
+                      loading="lazy"
+                    />
+                  </Link>
+
+                  <div className="medical-service-card__body">
+                    <div className="medical-service-card__icon-row">
+                      <span className="medical-service-card__icon">
+                        <ServiceIcon slug={service.slug} size={17} />
+                      </span>
+                      {service.subtitle && (
+                        <p className="medical-service-card__subtitle">
+                          {service.subtitle}
+                        </p>
+                      )}
+                    </div>
+                    <h2 className="medical-service-card__title">
+                      <Link to={`/services/${service.slug}`}>
+                        {service.title}
+                      </Link>
+                    </h2>
+                    <p className="medical-service-card__desc">
+                      {service.shortDescription}
+                    </p>
+                  </div>
+
+                  <div className="medical-service-card__footer">
+                    <Link
+                      to={`/services/${service.slug}`}
+                      className="btn btn--secondary medical-service-card__btn"
+                    >
+                      <span>Learn More</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                    <Link
+                      to={`/book-appointment?service=${encodeURIComponent(
+                        service.slug
+                      )}`}
+                      className="btn btn--primary medical-service-card__btn"
+                    >
+                      <CalendarPlus size={14} aria-hidden="true" />
+                      <span>Book Appointment</span>
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="section section--white">
+        <div className="container">
+          <SectionHeader
+            eyebrow="Clinical Support"
+            title="Diagnostic Investigations Supporting Your Visit"
+            lead="Key outpatient investigations listed for coordinated diagnosis and timely treatment planning."
+          />
+
+          <div className="diagnostic-highlights-grid">
+            {DIAGNOSTIC_HIGHLIGHTS.map((item) => (
+              <div key={item.id} className="info-card">
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    color: 'var(--color-teal)',
+                    fontWeight: 700,
+                    fontSize: 'var(--text-sm)',
+                    marginBottom: '0.5rem',
+                  }}
+                >
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                  <span>{item.name}</span>
+                </div>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: 'var(--text-sm)',
+                    color: 'var(--color-steel)',
+                    lineHeight: 1.65,
+                  }}
+                >
+                  {item.summary}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div
+            className="contact-banner-strip"
+            style={{ marginTop: '2.5rem' }}
+          >
+            <div>
+              <h3 style={{ marginBottom: '0.35rem', color: 'var(--color-navy)' }}>
+                Need help selecting the appropriate consultation?
+              </h3>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: 'var(--text-sm)',
+                  color: 'var(--color-steel)',
+                }}
+              >
+                Speak directly with K.S.K Orthocare Clinic at{' '}
+                <a
+                  href={CLINIC_INFO.phoneHref}
+                  style={{ color: 'var(--color-teal-hover)', fontWeight: 700 }}
+                >
+                  {CLINIC_INFO.phoneDisplay}
+                </a>{' '}
+                or visit us at {CLINIC_INFO.fullAddress}.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <a href={CLINIC_INFO.phoneHref} className="btn btn--navy">
+                <Phone size={15} aria-hidden="true" />
+                <span>Call {CLINIC_INFO.phoneDisplay}</span>
+              </a>
+              <Link to="/book-appointment" className="btn btn--primary">
+                <CalendarPlus size={15} aria-hidden="true" />
+                <span>Book Appointment</span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>

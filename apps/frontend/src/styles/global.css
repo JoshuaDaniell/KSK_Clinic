@@ -133,20 +133,18 @@ button {
   color: #CBD5E1;
 }
 
-/* Smooth page enter transition */
+/* Smooth page enter transition (opacity-only so fixed modals always anchor to viewport) */
 @keyframes pageFadeIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
 .page-transition {
-  animation: pageFadeIn 280ms var(--ease-out) both;
+  animation: pageFadeIn 220ms var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {

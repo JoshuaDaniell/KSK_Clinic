@@ -57,7 +57,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     id: 'clinic-director-desk',
     title: 'Clinical Leadership Office',
     category: 'Consultation Rooms',
-    caption: 'Main specialist office inside K.S.K Orthocare Clinic, JB Estate, Avadi.',
+    caption: 'Main specialist office inside K.S.K Orthocare Clinic, Avadi, Chennai.',
     imageUrl: '/images/clinic/clinic-director-desk.jpg',
     altText: 'Clinician seated at desk below K.S.K Orthocare signage',
     displayOrder: 3,

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { PageHero } from '../components/PageHero';
 import { SectionHeader } from '../components/SectionHeader';
@@ -58,13 +59,18 @@ export function GalleryPage() {
 
   useEffect(() => {
     if (lightboxIndex === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightboxIndex(null);
       if (e.key === 'ArrowLeft') goPrev();
       if (e.key === 'ArrowRight') goNext();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [lightboxIndex, goPrev, goNext]);
 
   return (
@@ -149,125 +155,131 @@ export function GalleryPage() {
         </div>
       </section>
 
-      {activeLightboxItem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeLightboxItem.title}
-          onClick={() => setLightboxIndex(null)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 280,
-            backgroundColor: 'rgba(10, 37, 64, 0.92)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1.25rem',
-          }}
-        >
+      {activeLightboxItem &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeLightboxItem.title}
+            onClick={() => setLightboxIndex(null)}
             style={{
-              backgroundColor: 'var(--color-white)',
-              borderRadius: 'var(--radius-md)',
-              maxWidth: '960px',
-              width: '100%',
-              overflow: 'hidden',
-              boxShadow: 'var(--shadow-lg)',
+              position: 'fixed',
+              inset: 0,
+              zIndex: 9999,
+              backgroundColor: 'rgba(10, 37, 64, 0.92)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '1.25rem',
             }}
           >
             <div
+              onClick={(e) => e.stopPropagation()}
               style={{
+                backgroundColor: 'var(--color-white)',
+                borderRadius: 'var(--radius-md)',
+                maxWidth: '960px',
+                width: '100%',
+                maxHeight: '92vh',
                 display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '1rem',
-                padding: '0.875rem 1.25rem',
-                borderBottom: '1px solid var(--color-border)',
+                flexDirection: 'column',
+                overflow: 'hidden',
+                boxShadow: 'var(--shadow-lg)',
               }}
             >
-              <div>
-                <p className="gallery-card__cat" style={{ marginBottom: 0 }}>
-                  {activeLightboxItem.category} • {(lightboxIndex ?? 0) + 1} /{' '}
-                  {visibleItems.length}
-                </p>
-                <h3 style={{ fontSize: 'var(--text-base)' }}>
-                  {activeLightboxItem.title}
-                </h3>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <button
-                  type="button"
-                  className="mini-btn"
-                  onClick={() => setZoomed((z) => !z)}
-                  aria-label={zoomed ? 'Reset zoom' : 'Zoom image'}
-                >
-                  {zoomed ? <ZoomOut size={15} /> : <ZoomIn size={15} />}
-                </button>
-                <button
-                  type="button"
-                  className="mini-btn"
-                  onClick={goPrev}
-                  aria-label="Previous photograph"
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <button
-                  type="button"
-                  className="mini-btn"
-                  onClick={goNext}
-                  aria-label="Next photograph"
-                >
-                  <ChevronRight size={16} />
-                </button>
-                <button
-                  type="button"
-                  className="mini-btn"
-                  onClick={() => setLightboxIndex(null)}
-                  aria-label="Close lightbox"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            </div>
-
-            <div
-              style={{
-                backgroundColor: '#071A2E',
-                maxHeight: '72vh',
-                overflow: 'auto',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <img
-                src={activeLightboxItem.imageUrl}
-                alt={activeLightboxItem.altText}
-                onClick={() => setZoomed((z) => !z)}
+              <div
                 style={{
-                  maxHeight: zoomed ? 'none' : '70vh',
-                  width: zoomed ? '140%' : 'auto',
-                  maxWidth: zoomed ? 'none' : '100%',
-                  objectFit: 'contain',
-                  cursor: zoomed ? 'zoom-out' : 'zoom-in',
-                  transition: 'width 200ms ease',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '1rem',
+                  padding: '0.875rem 1.25rem',
+                  borderBottom: '1px solid var(--color-border)',
+                  flexShrink: 0,
                 }}
-              />
-            </div>
+              >
+                <div>
+                  <p className="gallery-card__cat" style={{ marginBottom: 0 }}>
+                    {activeLightboxItem.category} • {(lightboxIndex ?? 0) + 1} /{' '}
+                    {visibleItems.length}
+                  </p>
+                  <h3 style={{ fontSize: 'var(--text-base)' }}>
+                    {activeLightboxItem.title}
+                  </h3>
+                </div>
 
-            {activeLightboxItem.caption && (
-              <div style={{ padding: '0.875rem 1.25rem' }}>
-                <p style={{ fontSize: 'var(--text-sm)' }}>
-                  {activeLightboxItem.caption}
-                </p>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <button
+                    type="button"
+                    className="mini-btn"
+                    onClick={() => setZoomed((z) => !z)}
+                    aria-label={zoomed ? 'Reset zoom' : 'Zoom image'}
+                  >
+                    {zoomed ? <ZoomOut size={15} /> : <ZoomIn size={15} />}
+                  </button>
+                  <button
+                    type="button"
+                    className="mini-btn"
+                    onClick={goPrev}
+                    aria-label="Previous photograph"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    className="mini-btn"
+                    onClick={goNext}
+                    aria-label="Next photograph"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    className="mini-btn"
+                    onClick={() => setLightboxIndex(null)}
+                    aria-label="Close lightbox"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
               </div>
-            )}
-          </div>
-        </div>
-      )}
+
+              <div
+                style={{
+                  backgroundColor: '#071A2E',
+                  maxHeight: '72vh',
+                  overflow: 'auto',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <img
+                  src={activeLightboxItem.imageUrl}
+                  alt={activeLightboxItem.altText}
+                  onClick={() => setZoomed((z) => !z)}
+                  style={{
+                    maxHeight: zoomed ? 'none' : '70vh',
+                    width: zoomed ? '140%' : 'auto',
+                    maxWidth: zoomed ? 'none' : '100%',
+                    objectFit: 'contain',
+                    cursor: zoomed ? 'zoom-out' : 'zoom-in',
+                    transition: 'width 200ms ease',
+                  }}
+                />
+              </div>
+
+              {activeLightboxItem.caption && (
+                <div style={{ padding: '0.875rem 1.25rem', flexShrink: 0 }}>
+                  <p style={{ fontSize: 'var(--text-sm)', margin: 0 }}>
+                    {activeLightboxItem.caption}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 }

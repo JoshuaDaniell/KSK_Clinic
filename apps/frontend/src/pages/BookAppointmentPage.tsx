@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -13,9 +13,9 @@ import {
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BookingCalendar } from '../components/BookingCalendar';
-import { DepartmentIcon } from '../components/DepartmentIcon';
 import { PageHero } from '../components/PageHero';
-import { DEPARTMENTS as STATIC_DEPARTMENTS } from '../data/departments';
+import { ServiceIcon } from '../components/ServiceIcon';
+import { type MedicalServiceItem, OFFICIAL_SERVICES } from '../data/services';
 import {
   type ApiAvailabilityResponse,
   type ApiDepartment,
@@ -28,7 +28,7 @@ import {
 type StepNumber = 1 | 2 | 3 | 4 | 5;
 
 const STEPS: Array<{ num: StepNumber; label: string; title: string }> = [
-  { num: 1, label: 'Step 1', title: 'Department' },
+  { num: 1, label: 'Step 1', title: 'Service' },
   { num: 2, label: 'Step 2', title: 'Doctor' },
   { num: 3, label: 'Step 3', title: 'Date & Time' },
   { num: 4, label: 'Step 4', title: 'Patient Info' },
@@ -48,12 +48,15 @@ export function BookAppointmentPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
+  const initialServiceSlug = searchParams.get('service') ?? '';
   const initialDeptSlug = searchParams.get('department') ?? '';
   const initialDoctorIdParam = searchParams.get('doctorId');
   const initialDoctorId = initialDoctorIdParam ? Number(initialDoctorIdParam) : null;
 
   const [step, setStep] = useState<StepNumber>(1);
   const [departments, setDepartments] = useState<ApiDepartment[]>([]);
+  const [services, setServices] = useState<MedicalServiceItem[]>(OFFICIAL_SERVICES);
+  const [selectedService, setSelectedService] = useState<MedicalServiceItem | null>(null);
   const [selectedDepartment, setSelectedDepartment] = useState<ApiDepartment | null>(null);
 
   const [doctors, setDoctors] = useState<ApiDoctor[]>([]);
@@ -78,47 +81,56 @@ export function BookAppointmentPage() {
   const [submitting, setSubmitting] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
 
-  // Load departments from backend
+  // Load departments and official services from backend (with static fallback)
   useEffect(() => {
     let active = true;
-    api
-      .getDepartments()
-      .then((res) => {
-        if (!active) return;
-        setDepartments(res.departments);
-        if (initialDeptSlug) {
-          const matched = res.departments.find((d) => d.slug === initialDeptSlug);
-          if (matched) {
-            setSelectedDepartment(matched);
+    const fallbackDepts: ApiDepartment[] = [
+      { id: 1, slug: 'general-physician', name: 'General Medicine', shortTitle: 'General Medicine', category: 'Primary Care', tagline: 'Adult primary & chronic care', displayOrder: 1 },
+      { id: 2, slug: 'pediatrics', name: 'Pediatric Care', shortTitle: 'Pediatric Care', category: 'Family Care', tagline: 'Child & adolescent care', displayOrder: 2 },
+      { id: 8, slug: 'orthopedics', name: 'Orthopaedics & Trauma', shortTitle: 'Orthopaedics', category: 'Orthopaedic Care', tagline: 'Fracture, joint & spine care', displayOrder: 8 },
+      { id: 12, slug: 'physiotherapy', name: 'Physiotherapy & Rehabilitation', shortTitle: 'Physiotherapy', category: 'Rehabilitation', tagline: 'Guided recovery & mobility therapy', displayOrder: 12 },
+    ];
+
+    Promise.all([
+      api.getDepartments().catch(() => ({ departments: fallbackDepts })),
+      api.getServices().catch(() => ({ services: OFFICIAL_SERVICES })),
+    ]).then(([deptRes, serviceRes]) => {
+      if (!active) return;
+      const loadedDepts = deptRes.departments.length > 0 ? deptRes.departments : fallbackDepts;
+      const loadedServices =
+        serviceRes.services.length > 0 ? serviceRes.services : OFFICIAL_SERVICES;
+      setDepartments(loadedDepts);
+      setServices(loadedServices);
+
+      if (initialServiceSlug) {
+        const matchedService = loadedServices.find((s) => s.slug === initialServiceSlug);
+        if (matchedService) {
+          setSelectedService(matchedService);
+          const matchedDept =
+            loadedDepts.find((d) => d.id === matchedService.linkedDepartmentId) ||
+            loadedDepts.find((d) => d.slug === matchedService.linkedDepartmentSlug) ||
+            loadedDepts[0];
+          if (matchedDept) {
+            setSelectedDepartment(matchedDept);
             setStep(2);
           }
+          return;
         }
-      })
-      .catch(() => {
-        if (!active) return;
-        // Fallback display metadata if API is momentarily unavailable
-        const fallback = STATIC_DEPARTMENTS.map((d) => ({
-          id: d.id,
-          slug: d.slug,
-          name: d.name,
-          shortTitle: d.shortTitle,
-          category: d.category,
-          tagline: d.tagline,
-          displayOrder: d.id,
-        }));
-        setDepartments(fallback);
-        if (initialDeptSlug) {
-          const matched = fallback.find((d) => d.slug === initialDeptSlug);
-          if (matched) {
-            setSelectedDepartment(matched);
-            setStep(2);
-          }
+      }
+
+      if (initialDeptSlug) {
+        const matchedDept = loadedDepts.find((d) => d.slug === initialDeptSlug);
+        if (matchedDept) {
+          setSelectedDepartment(matchedDept);
+          setStep(2);
         }
-      });
+      }
+    });
+
     return () => {
       active = false;
     };
-  }, [initialDeptSlug]);
+  }, [initialDeptSlug, initialServiceSlug]);
 
   // Load doctors for selected department
   useEffect(() => {
@@ -190,20 +202,21 @@ export function BookAppointmentPage() {
     };
   }, [selectedDepartment, selectedDoctor, selectedDate]);
 
-  const staticIconMap = useMemo(() => {
-    const map = new Map<string, (typeof STATIC_DEPARTMENTS)[number]['icon']>();
-    for (const d of STATIC_DEPARTMENTS) {
-      map.set(d.slug, d.icon);
-    }
-    return map;
-  }, []);
+  const handleSelectService = (svc: MedicalServiceItem) => {
+    const resolvedDept =
+      departments.find((d) => d.id === svc.linkedDepartmentId) ||
+      departments.find((d) => d.slug === svc.linkedDepartmentSlug) ||
+      departments[0] ||
+      null;
 
-  const handleSelectDepartment = (dept: ApiDepartment) => {
-    setSelectedDepartment(dept);
+    setSelectedService(svc);
+    setSelectedDepartment(resolvedDept);
     setSelectedDoctor(undefined);
     setSelectedSlot(null);
     setApiError(null);
-    setStep(2);
+    if (resolvedDept) {
+      setStep(2);
+    }
   };
 
   const handleSelectDoctor = (doc: ApiDoctor | null) => {
@@ -263,6 +276,7 @@ export function BookAppointmentPage() {
         mobileNumber: mobileNumber.trim(),
         email: email.trim() || undefined,
         departmentId: selectedDepartment.id,
+        serviceId: selectedService && selectedService.id > 0 ? selectedService.id : null,
         doctorId: selectedDoctor ? selectedDoctor.id : null,
         appointmentDate: selectedDate,
         appointmentTime: selectedSlot.time,
@@ -310,7 +324,7 @@ export function BookAppointmentPage() {
     <>
       <PageHero
         title="Book an Outpatient Appointment"
-        subtitle="Schedule your consultation across 14 medical specialties at K.S.K Orthocare Clinic, JB Estate, Avadi."
+        subtitle="Schedule your consultation across our official Medical Services at K.S.K Orthocare Clinic, Avadi."
         breadcrumbs={[{ label: 'Book Appointment' }]}
       />
 
@@ -356,27 +370,26 @@ export function BookAppointmentPage() {
           )}
 
           <div className="booking-panel">
-            {/* STEP 1: SELECT DEPARTMENT */}
+            {/* STEP 1: SELECT MEDICAL SERVICE */}
             {step === 1 && (
               <div>
                 <div className="booking-panel__header">
                   <div>
-                    <h2 className="booking-panel__title">Step 1: Select Department</h2>
+                    <h2 className="booking-panel__title">Step 1: Select Medical Service</h2>
                     <p className="booking-panel__subtitle">
-                      Choose the medical specialty you would like to consult at K.S.K Orthocare Clinic.
+                      Choose the medical service you would like to consult for at K.S.K Orthocare Clinic.
                     </p>
                   </div>
                 </div>
 
                 <div className="select-dept-grid">
-                  {departments.map((dept) => {
-                    const iconKey = staticIconMap.get(dept.slug) ?? 'stethoscope';
-                    const isSelected = selectedDepartment?.id === dept.id;
+                  {services.map((svc) => {
+                    const isSelected = selectedService?.slug === svc.slug;
                     return (
                       <button
-                        key={dept.id}
+                        key={svc.slug}
                         type="button"
-                        onClick={() => handleSelectDepartment(dept)}
+                        onClick={() => handleSelectService(svc)}
                         className={`select-card${isSelected ? ' is-selected' : ''}`}
                       >
                         <div
@@ -389,9 +402,11 @@ export function BookAppointmentPage() {
                           }}
                         >
                           <span className="dept-card__icon">
-                            <DepartmentIcon icon={iconKey} size={20} />
+                            <ServiceIcon slug={svc.slug} size={20} />
                           </span>
-                          <span className="dept-card__category">{dept.category}</span>
+                          {svc.subtitle && (
+                            <span className="dept-card__category">{svc.subtitle}</span>
+                          )}
                         </div>
                         <strong
                           style={{
@@ -401,7 +416,7 @@ export function BookAppointmentPage() {
                             marginBottom: '0.3rem',
                           }}
                         >
-                          {dept.name}
+                          {svc.title}
                         </strong>
                         <span
                           style={{
@@ -410,7 +425,7 @@ export function BookAppointmentPage() {
                             lineHeight: 1.5,
                           }}
                         >
-                          {dept.tagline}
+                          {svc.shortDescription}
                         </span>
                       </button>
                     );
@@ -425,16 +440,16 @@ export function BookAppointmentPage() {
                 <div className="booking-panel__header">
                   <div>
                     <h2 className="booking-panel__title">
-                      Step 2: Select Doctor — {selectedDepartment.name}
+                      Step 2: Select Doctor — {selectedService ? selectedService.title : selectedDepartment.name}
                     </h2>
                     <p className="booking-panel__subtitle">
-                      Choose a preferred specialist or allow the clinic desk to assign an available doctor.
+                      Choose a preferred consultant or allow the clinic desk to assign an available doctor.
                     </p>
                   </div>
                 </div>
 
                 {loadingDoctors ? (
-                  <p style={{ fontSize: 'var(--text-sm)' }}>Loading department specialists...</p>
+                  <p style={{ fontSize: 'var(--text-sm)' }}>Loading clinic specialists...</p>
                 ) : (
                   <div className="doctor-select-grid">
                     {doctors.map((doc) => {
@@ -550,7 +565,7 @@ export function BookAppointmentPage() {
                           }}
                         >
                           {doctors.length === 0
-                            ? 'No individual doctor profile is listed yet for this department—book using clinic-configured department hours and our reception desk will assign a verified specialist.'
+                            ? 'No individual doctor profile is listed yet for this service area—book using clinic-configured hours and our reception desk will assign a verified specialist.'
                             : 'Prefer the earliest available specialist? Choose this option and our clinic desk will assign the consulting doctor.'}
                         </span>
                       </div>
@@ -565,7 +580,7 @@ export function BookAppointmentPage() {
                     onClick={() => setStep(1)}
                   >
                     <ArrowLeft size={15} />
-                    <span>Change Department</span>
+                    <span>Change Medical Service</span>
                   </button>
                   {selectedDoctor !== undefined && (
                     <button
@@ -588,7 +603,7 @@ export function BookAppointmentPage() {
                   <div>
                     <h2 className="booking-panel__title">Step 3: Select Date & Time</h2>
                     <p className="booking-panel__subtitle">
-                      {selectedDepartment.name} •{' '}
+                      {selectedService ? selectedService.title : selectedDepartment.name} •{' '}
                       {selectedDoctor ? selectedDoctor.fullName : 'Clinic Assigned Specialist'}
                     </p>
                   </div>
@@ -638,7 +653,7 @@ export function BookAppointmentPage() {
                         <span>
                           {availability?.scheduleConfigured
                             ? 'No consultation session is scheduled on this weekday. Please pick another date from the calendar.'
-                            : 'No administrator-configured clinic schedule is currently open for this selection. Please check another date or contact the JB Estate clinic reception.'}
+                            : 'No administrator-configured clinic schedule is currently open for this selection. Please check another date or contact the clinic reception.'}
                         </span>
                       </div>
                     ) : (
@@ -743,8 +758,10 @@ export function BookAppointmentPage() {
 
                 <div className="summary-table" style={{ marginBottom: '1.5rem' }}>
                   <div>
-                    <div className="summary-row__label">Department</div>
-                    <div className="summary-row__value">{selectedDepartment.name}</div>
+                    <div className="summary-row__label">Medical Service</div>
+                    <div className="summary-row__value">
+                      {selectedService ? selectedService.title : selectedDepartment.name}
+                    </div>
                   </div>
                   <div>
                     <div className="summary-row__label">Doctor</div>
@@ -912,8 +929,10 @@ export function BookAppointmentPage() {
                     <div className="summary-row__value">{mobileNumber.trim()}</div>
                   </div>
                   <div>
-                    <div className="summary-row__label">Department</div>
-                    <div className="summary-row__value">{selectedDepartment.name}</div>
+                    <div className="summary-row__label">Medical Service</div>
+                    <div className="summary-row__value">
+                      {selectedService ? selectedService.title : selectedDepartment.name}
+                    </div>
                   </div>
                   <div>
                     <div className="summary-row__label">Doctor</div>

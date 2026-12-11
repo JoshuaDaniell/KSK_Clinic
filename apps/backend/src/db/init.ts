@@ -5,6 +5,11 @@ import bcrypt from 'bcryptjs';
 import { Client } from 'pg';
 import { env } from '../config/env.js';
 import { SEED_30_BLOG_POSTS } from './seedBlogs.js';
+import {
+  OFFICIAL_DOCTORS_SEED,
+  OFFICIAL_SERVICES_SEED,
+  OFFICIAL_YOUTUBE_VIDEOS_SEED,
+} from './seedOfficialData.js';
 import { pool } from './pool.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -158,7 +163,7 @@ const SEED_GALLERY_IMAGES = [
   {
     image_url: '/images/clinic/clinic-director-desk.jpg',
     title: 'Clinical Leadership Office',
-    caption: 'Main specialist office inside K.S.K Orthocare Clinic, JB Estate, Avadi.',
+    caption: 'Main specialist office inside K.S.K Orthocare Clinic, Avadi, Chennai.',
     alt_text: 'Clinician seated at desk below K.S.K Orthocare signage',
     category: 'Consultation Rooms',
     display_order: 3,
@@ -350,7 +355,109 @@ export async function initializeDatabase(): Promise<void> {
     }
   }
 
-  console.log('Database schema, departments, blog categories, gallery, and admin initialized.');
+  // Seed official clinic doctors (Dr. Fathima Afshan H.S & Dr. KSK Meeran Hussain)
+  for (const doc of OFFICIAL_DOCTORS_SEED) {
+    const deptRes = await pool.query<{ id: number }>(
+      'SELECT id FROM departments WHERE slug = $1',
+      [doc.departmentSlug]
+    );
+    if (deptRes.rowCount && deptRes.rows[0]) {
+      await pool.query(
+        `INSERT INTO doctors (
+           department_id, slug, full_name, designation, qualifications, speciality,
+           fellowship, tnmc_reg_no, profile_image_url, is_active
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, TRUE)
+         ON CONFLICT (slug) DO UPDATE SET
+           full_name = EXCLUDED.full_name,
+           designation = EXCLUDED.designation,
+           qualifications = EXCLUDED.qualifications,
+           speciality = EXCLUDED.speciality,
+           fellowship = EXCLUDED.fellowship,
+           tnmc_reg_no = EXCLUDED.tnmc_reg_no,
+           profile_image_url = COALESCE(doctors.profile_image_url, EXCLUDED.profile_image_url)`,
+        [
+          deptRes.rows[0].id,
+          doc.slug,
+          doc.fullName,
+          doc.designation,
+          doc.qualifications,
+          doc.speciality,
+          doc.fellowship,
+          doc.tnmcRegNo,
+          doc.profileImageUrl,
+        ]
+      );
+    }
+  }
+
+  // Migrate legacy service slug safely without touching appointment foreign keys
+  await pool.query(
+    `UPDATE medical_services
+     SET slug = 'rheumatoid-arthritis'
+     WHERE slug = 'rheumatoid-arthritis-management'
+       AND NOT EXISTS (SELECT 1 FROM medical_services WHERE slug = 'rheumatoid-arthritis')`
+  );
+
+  // Seed / sync 13 Official Medical Services while preserving existing records
+  for (const svc of OFFICIAL_SERVICES_SEED) {
+    const deptRes = await pool.query<{ id: number }>(
+      'SELECT id FROM departments WHERE slug = $1',
+      [svc.linkedDepartmentSlug]
+    );
+    await pool.query(
+      `INSERT INTO medical_services (
+         slug, title, subtitle, short_description, overview,
+         what_it_involves, when_to_seek_care, facilities_note,
+         image_url, image_alt, linked_department_id,
+         display_order, is_featured, is_published
+       )
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, TRUE)
+       ON CONFLICT (slug) DO UPDATE SET
+         title = EXCLUDED.title`,
+      [
+        svc.slug,
+        svc.title,
+        svc.subtitle,
+        svc.shortDescription,
+        svc.overview,
+        svc.whatItInvolves,
+        svc.whenToSeekCare,
+        svc.facilitiesNote,
+        svc.imageUrl,
+        svc.imageAlt,
+        deptRes.rows[0]?.id ?? null,
+        svc.displayOrder,
+        svc.isFeatured,
+      ]
+    );
+  }
+
+  // Seed verified public YouTube videos when table is empty
+  const ytCountRes = await pool.query<{ cnt: string }>(
+    'SELECT COUNT(*) AS cnt FROM youtube_videos'
+  );
+  if (Number(ytCountRes.rows[0]?.cnt ?? 0) === 0) {
+    for (const video of OFFICIAL_YOUTUBE_VIDEOS_SEED) {
+      await pool.query(
+        `INSERT INTO youtube_videos (
+           video_id, title, thumbnail_url, video_url, display_order, is_published
+         )
+         VALUES ($1, $2, $3, $4, $5, $6)
+         ON CONFLICT (video_id) DO NOTHING`,
+        [
+          video.videoId,
+          video.title,
+          video.thumbnailUrl,
+          video.videoUrl,
+          video.displayOrder,
+          video.isPublished,
+        ]
+      );
+    }
+  }
+
+  console.log('Database schema, doctors, medical services, blog categories, gallery, and admin initialized.');
 }
 
 const isDirectRun =

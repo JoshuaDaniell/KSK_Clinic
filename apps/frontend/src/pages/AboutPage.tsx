@@ -18,27 +18,30 @@ export function AboutPage() {
           <div>
             <SectionHeader
               eyebrow="Who We Are"
-              title="Focused Orthopaedic Expertise Backed by Multispeciality Care"
-              lead="Located at 12, 1st Main Road, JB Estate, Avadi, K.S.K Orthocare Clinic was established to give families in Avadi and West Chennai reliable access to specialized musculoskeletal care alongside essential medical specialties in a single, calm outpatient facility."
+              title="Focused Orthopaedic Expertise Backed by Outpatient Medical Care"
+              lead="Serving families across Avadi and West Chennai, K.S.K Orthocare Clinic provides focused musculoskeletal and trauma evaluation alongside essential medical, pediatric, geriatric, diagnostic, and physiotherapy support."
             />
 
             <p style={{ fontSize: 'var(--text-base)', marginBottom: '1rem' }}>
-              Musculoskeletal discomfort, chronic metabolic conditions, and family
-              health needs rarely exist in isolation. A patient recovering from a
-              fracture may benefit from nutritional recovery guidance; a patient
-              managing diabetes benefits from coordinated Endocrinology,
-              Ophthalmology, Cardiology, and Dietetics care.
+              Musculoskeletal discomfort, joint recovery, and chronic family health
+              needs rarely exist in isolation. A patient recovering from a fracture
+              or spine disorder may benefit from structured physiotherapy and bone
+              density assessment, while older adults benefit from coordinated medical
+              and geriatric follow-up.
             </p>
             <p style={{ fontSize: 'var(--text-base)', marginBottom: '1.75rem' }}>
-              By bringing 14 clearly organized medical departments together under
-              one clinical roof, K.S.K Orthocare Clinic reduces fragmented travel
-              and promotes coordinated outpatient continuity.
+              By bringing 13 structured medical and diagnostic services together in
+              one outpatient centre, K.S.K Orthocare Clinic supports coordinated
+              evaluation and clear clinical communication.
             </p>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.875rem' }}>
-              <Link to="/departments" className="btn btn--primary">
-                <span>Explore 14 Departments</span>
+              <Link to="/services" className="btn btn--primary">
+                <span>Explore Medical Services</span>
                 <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+              <Link to="/doctors" className="btn btn--secondary">
+                <span>Meet Our Doctors</span>
               </Link>
               <Link to="/facilities" className="btn btn--outline">
                 <span>Tour Our Facilities</span>

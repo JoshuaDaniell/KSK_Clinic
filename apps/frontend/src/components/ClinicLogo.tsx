@@ -11,7 +11,7 @@ export function ClinicLogo({ variant = 'light', size = 'md' }: ClinicLogoProps) 
   return (
     <span className="brand-link">
       <img
-        src="/images/ksk-logo.png"
+        src="/images/ksk-logo.png?v=2"
         alt="K.S.K Orthocare Clinic Official Logo"
         width={dim}
         height={dim}

@@ -1,17 +1,29 @@
 export const CLINIC_INFO = {
   name: 'K.S.K Orthocare Clinic',
   shortName: 'K.S.K Orthocare',
-  tagline: 'Comprehensive Orthopaedic & Multispeciality Outpatient Care',
+  tagline: 'Expert Orthopaedic Care & Multispeciality Outpatient Services',
   city: 'Avadi, Chennai',
-  addressLine1: '12, 1st Main Road, JB Estate',
-  addressLine2: 'Avadi, Chennai, Tamil Nadu – 600054',
-  fullAddress: '12, 1st Main Road, JB Estate, Avadi, Chennai, Tamil Nadu – 600054',
+  addressLine1: 'Alpha towers, 3, block 4,',
+  addressLine2: 'TNHB Mig V Block, Avadi, Chennai, Tamil Nadu 600054',
+  fullAddress: 'Alpha towers, 3, block 4, TNHB Mig V Block, Avadi, Chennai, Tamil Nadu 600054',
+  phoneDisplay: '97914 86151',
+  phoneHref: 'tel:+919791486151',
+  mapsUrl:
+    'https://www.google.com/maps/search/?api=1&query=K.S.K+Orthocare+Clinic,+Alpha+towers,+3,+block+4,+TNHB+Mig+V+Block,+Avadi,+Chennai,+Tamil+Nadu+600054',
+  directionsUrl:
+    'https://www.google.com/maps/dir/?api=1&destination=K.S.K+Orthocare+Clinic,+Alpha+towers,+3,+block+4,+TNHB+Mig+V+Block,+Avadi,+Chennai,+Tamil+Nadu+600054',
+  coordinates: {
+    lat: 13.1182744,
+    lon: 80.1015427,
+  },
+  openingHoursNotice:
+    'Official outpatient clinic timings are confirmed directly by calling 97914 86151 or at reception. Confirmed doctor consultation slots are shown live in our appointment booking calendar.',
   receptionNotice:
-    'In-person registration, specialist consultation schedules, and verified clinic phone lines are coordinated directly through the JB Estate front desk.',
+    'Call 97914 86151 or visit our Avadi clinic desk for appointment guidance, diagnostic support, home visits, and ambulance coordination.',
   verifiedDoctorNotice:
-    'To maintain strict clinical accuracy, verified specialist names, medical registration numbers, qualifications, and daily consultation hours are confirmed directly at the clinic reception desk and published only upon official clinician verification.',
+    'Doctor profiles display verified qualifications and Tamil Nadu Medical Council (TNMC) registration numbers from official clinic records. Confirmed consultation schedules appear when published by clinic administration.',
   verifiedFeedbackNotice:
-    'K.S.K Orthocare Clinic publishes patient feedback strictly from verified, consented patient records. Verified patient stories and clinical outcome summaries will appear here once formally archived by our Patient Relations Desk.',
+    'K.S.K Orthocare Clinic publishes patient feedback strictly from verified, consented patient records. Verified patient stories will appear here once formally archived by our Patient Relations Desk.',
   copyright: `© ${new Date().getFullYear()} K.S.K Orthocare Clinic, Avadi, Chennai. All rights reserved.`,
 };
 
@@ -19,37 +31,80 @@ export interface ClinicalPillar {
   id: string;
   title: string;
   description: string;
-  icon: 'shield' | 'layers' | 'activity' | 'mapPin';
+  icon: 'bone' | 'userCheck' | 'layers' | 'activity' | 'dumbbell' | 'heartHandshake';
 }
 
 export const WHY_CHOOSE_PILLARS: ClinicalPillar[] = [
   {
-    id: 'orthopaedic-focus',
-    title: 'Dedicated Orthopaedic Leadership',
+    id: 'orthopaedic-focused',
+    title: 'Orthopaedic-Focused Healthcare',
     description:
-      'Focused evaluation and structured management for bone, joint, spine, sports, and trauma conditions supported by guided physiotherapy.',
-    icon: 'activity',
+      'Dedicated musculoskeletal care spanning fracture management, joint pain treatment, sports injuries, spine evaluation, and joint replacement.',
+    icon: 'bone',
   },
   {
-    id: 'multispeciality',
-    title: '14 Specialties Under One Roof',
+    id: 'qualified-professionals',
+    title: 'Qualified Medical Professionals',
     description:
-      'Seamless outpatient coordination across medical, surgical, dental, mental health, and nutritional disciplines without fragmented visits.',
+      'Led by TNMC-registered specialists in Orthopaedics and General Medicine delivering structured clinical evaluations.',
+    icon: 'userCheck',
+  },
+  {
+    id: 'comprehensive-services',
+    title: 'Comprehensive Medical Services',
+    description:
+      'Thirteen coordinated outpatient and support services—including Pediatrics, Geriatric Care, Home Visits, and Ambulance coordination.',
     icon: 'layers',
   },
   {
-    id: 'evidence-based',
-    title: 'Protocol-Driven Clinical Standards',
+    id: 'diagnostic-support',
+    title: 'Diagnostic Support',
     description:
-      'Clear diagnostic pathways, hygiene-first consultation suites, and transparent treatment explanations tailored for patients and families.',
-    icon: 'shield',
+      'Integrated outpatient diagnostic access covering ECG, X-Ray, Blood Tests, and Bone Density Scan evaluations.',
+    icon: 'activity',
   },
   {
-    id: 'accessible-avadi',
-    title: 'Accessible Neighbourhood Location',
+    id: 'physiotherapy-rehab',
+    title: 'Physiotherapy and Rehabilitation',
     description:
-      'Located at 1st Main Road, JB Estate in Avadi, Chennai, designed for comfortable outpatient access for seniors, children, and working families.',
-    icon: 'mapPin',
+      'Guided rehabilitation programs aligned closely with orthopaedic recovery plans to restore strength and everyday mobility.',
+    icon: 'dumbbell',
+  },
+  {
+    id: 'patient-focused',
+    title: 'Patient-Focused Consultation',
+    description:
+      'Clear clinical communication, transparent treatment discussions, and respectful outpatient care for individuals and families.',
+    icon: 'heartHandshake',
+  },
+];
+
+export interface DiagnosticHighlight {
+  id: string;
+  name: string;
+  summary: string;
+}
+
+export const DIAGNOSTIC_HIGHLIGHTS: DiagnosticHighlight[] = [
+  {
+    id: 'ecg',
+    name: 'ECG',
+    summary: 'Electrocardiogram recording for baseline cardiac rhythm and pre-procedure medical checks.',
+  },
+  {
+    id: 'x-ray',
+    name: 'X-Ray',
+    summary: 'In-house radiographic imaging for prompt fracture, joint alignment, and spine assessment.',
+  },
+  {
+    id: 'blood-test',
+    name: 'Blood Test',
+    summary: 'Laboratory blood investigations supporting arthritis, metabolic, infection, and general health evaluation.',
+  },
+  {
+    id: 'bone-density',
+    name: 'Bone Density Scan',
+    summary: 'Bone mineral density assessment support for osteopenia and osteoporosis risk screening.',
   },
 ];
 
@@ -69,7 +124,7 @@ export const CLINIC_FACILITIES: FacilityItem[] = [
     title: 'Orthopaedic Evaluation & Plaster Suite',
     category: 'Musculoskeletal Care',
     summary:
-      'Dedicated musculoskeletal evaluation suite for lower-limb and joint fracture assessment, pre- and post-treatment alignment review, plaster cast application, and splint immobilization.',
+      'Dedicated musculoskeletal evaluation suite for lower-limb and joint fracture assessment, alignment review, plaster cast application, and splint immobilization.',
     highlights: [
       'Lower-limb, ankle, knee, and hip alignment & fracture assessment',
       'Plaster cast application, bracing, and post-fixation follow-up care',
@@ -94,13 +149,13 @@ export const CLINIC_FACILITIES: FacilityItem[] = [
   },
   {
     id: 'outpatient-diagnostics',
-    title: 'Outpatient Consultation & Vitals Monitoring',
+    title: 'Diagnostic Support & Observation Ward',
     category: 'Clinical Infrastructure',
     summary:
-      'Well-ventilated multispeciality consultation rooms supported by calibrated vital-signs screening and sterile minor procedure readiness.',
+      'In-house X-ray, ECG, and clean three-bed patient observation bay supporting timely outpatient evaluation and recovery monitoring.',
     highlights: [
-      'Private, sound-insulated consultation suites',
-      'Pre-consultation vitals and triage documentation',
+      'Digital X-Ray imaging and ECG diagnostic support',
+      'Clean three-bed observation bay with privacy curtains',
       'Infection-control and surface sanitization protocols',
     ],
     image: '/images/clinic/clinic-observation-ward.jpg',
@@ -111,11 +166,11 @@ export const CLINIC_FACILITIES: FacilityItem[] = [
     title: 'Patient Reception & Comfort Lounge',
     category: 'Patient Experience',
     summary:
-      'Organized front-desk registration, calm seating for elderly patients and families, and barrier-free movement across clinic zones.',
+      'Organized clinic reception and calm seating for elderly patients, children, and caregivers visiting K.S.K Orthocare Clinic.',
     highlights: [
-      'Ground-floor friendly access at JB Estate, Avadi',
-      'Clear departmental wayfinding and registration desk',
-      'Dedicated family waiting and hydration area',
+      'Accessible entry and clear clinic wayfinding',
+      'Direct phone desk support at 97914 86151',
+      'Dedicated family waiting and consultation coordination',
     ],
     image: '/images/clinic/clinic-emblem-wall.jpg',
     imageAlt: 'K.S.K Orthocare Clinic emblem and patient welcome wall',
@@ -143,10 +198,10 @@ export const PATIENT_INFO_SECTIONS: PatientGuideSection[] = [
     id: 'visit-workflow',
     title: 'Outpatient Visit Flow at the Clinic',
     items: [
-      'Arrive at the JB Estate reception desk for registration and department routing.',
+      'Register online or at the clinic reception desk (or call 97914 86151 for guidance).',
       'Complete preliminary vital-signs screening where clinically indicated.',
-      'Consult with the assigned department specialist and review diagnostic or care steps.',
-      'Receive a written care summary, follow-up guidance, or cross-department referral.',
+      'Consult with your treating doctor and review diagnostic or care steps.',
+      'Receive a written care summary, diagnostic guidance, or physiotherapy plan.',
     ],
   },
   {
@@ -170,7 +225,7 @@ export const FEEDBACK_STANDARDS: FeedbackStandard[] = [
   {
     title: 'In-Clinic Feedback Register',
     description:
-      'Patients and caregivers may record verified visit feedback directly at the JB Estate reception desk after consultation.',
+      'Patients and caregivers may record verified visit feedback directly at the clinic reception desk after consultation.',
   },
   {
     title: 'Zero Unverified Reviews',

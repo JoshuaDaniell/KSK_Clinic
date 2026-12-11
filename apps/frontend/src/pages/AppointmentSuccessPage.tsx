@@ -71,7 +71,7 @@ export function AppointmentSuccessPage() {
       `Current Status   : ${appointment.status}`,
       `Patient Name     : ${appointment.patientName}`,
       `Mobile Number    : ${appointment.mobileNumber}`,
-      `Department       : ${appointment.departmentName}`,
+      `Medical Service  : ${appointment.serviceTitle || appointment.departmentName}`,
       `Doctor           : ${appointment.doctorName}`,
       `Appointment Date : ${appointment.appointmentDate}`,
       `Appointment Time : ${appointment.appointmentTimeLabel} (${appointment.sessionType})`,
@@ -157,7 +157,7 @@ export function AppointmentSuccessPage() {
         <Clock size={18} style={{ flexShrink: 0 }} />
         <span>
           <strong>Pending Request:</strong> Your request is safely recorded in our
-          system. Our JB Estate clinic desk reviews and confirms pending requests
+          system. Our Avadi clinic reception desk reviews and confirms pending requests
           prior to consultation.
         </span>
       </div>
@@ -254,8 +254,10 @@ export function AppointmentSuccessPage() {
                   <div className="summary-row__value">{appointment.patientName}</div>
                 </div>
                 <div>
-                  <div className="summary-row__label">Selected Department</div>
-                  <div className="summary-row__value">{appointment.departmentName}</div>
+                  <div className="summary-row__label">Medical Service</div>
+                  <div className="summary-row__value">
+                    {appointment.serviceTitle || appointment.departmentName}
+                  </div>
                 </div>
                 <div>
                   <div className="summary-row__label">Doctor Name</div>

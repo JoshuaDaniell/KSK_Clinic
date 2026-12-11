@@ -12,6 +12,7 @@ import {
 } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errorHandler.js';
 import { formatTimeLabel, getClinicTodayDateIST } from '../utils/slots.js';
+import { imageUploadMiddleware, saveValidatedImage } from '../utils/upload.js';
 
 export const adminRouter = Router();
 
@@ -265,6 +266,24 @@ adminRouter.get(
 );
 
 // Admin Doctor Management
+adminRouter.post(
+  '/doctors/upload-image',
+  requireAdminAuth,
+  requireRole(['super_admin', 'admin']),
+  imageUploadMiddleware.single('image'),
+  async (req, res, next) => {
+    try {
+      if (!req.file) {
+        throw new HttpError(400, 'Please choose a doctor portrait image.');
+      }
+      const saved = await saveValidatedImage(req.file, 'doctors');
+      res.status(201).json({ imageUrl: saved.apiUrl });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
 adminRouter.get(
   '/doctors',
   requireAdminAuth,
@@ -273,32 +292,41 @@ adminRouter.get(
     try {
       const result = await query<{
         id: number;
+        slug: string | null;
         department_id: number;
         department_name: string;
         full_name: string;
+        designation: string | null;
         qualifications: string;
         speciality: string;
+        fellowship: string | null;
+        tnmc_reg_no: string | null;
         bio: string | null;
         profile_image_url: string | null;
         consultation_fee: string | null;
         is_active: boolean;
       }>(
-        `SELECT doc.id, doc.department_id, dept.name AS department_name,
-                doc.full_name, doc.qualifications, doc.speciality, doc.bio,
+        `SELECT doc.id, doc.slug, doc.department_id, dept.name AS department_name,
+                doc.full_name, doc.designation, doc.qualifications, doc.speciality,
+                doc.fellowship, doc.tnmc_reg_no, doc.bio,
                 doc.profile_image_url, doc.consultation_fee, doc.is_active
          FROM doctors doc
          INNER JOIN departments dept ON dept.id = doc.department_id
-         ORDER BY dept.display_order ASC, doc.full_name ASC`
+         ORDER BY doc.id ASC`
       );
 
       res.json({
         doctors: result.rows.map((row) => ({
           id: row.id,
+          slug: row.slug,
           departmentId: row.department_id,
           departmentName: row.department_name,
           fullName: row.full_name,
+          designation: row.designation,
           qualifications: row.qualifications,
           speciality: row.speciality,
+          fellowship: row.fellowship,
+          tnmcRegNo: row.tnmc_reg_no,
           bio: row.bio,
           profileImageUrl: row.profile_image_url,
           consultationFee: row.consultation_fee !== null ? Number(row.consultation_fee) : null,
@@ -313,14 +341,27 @@ adminRouter.get(
 
 const createDoctorSchema = z.object({
   departmentId: z.coerce.number().int().positive(),
+  slug: z.string().trim().max(160).optional(),
   fullName: z.string().trim().min(3).max(140),
+  designation: z.string().trim().max(160).nullable().optional(),
   qualifications: z.string().trim().min(2).max(220),
   speciality: z.string().trim().min(2).max(160),
+  fellowship: z.string().trim().max(400).nullable().optional(),
+  tnmcRegNo: z.string().trim().max(40).nullable().optional(),
   bio: z.string().trim().max(1000).optional().or(z.literal('')),
-  profileImageUrl: z.string().trim().max(500).optional().or(z.literal('')),
+  profileImageUrl: z.string().trim().max(500).nullable().optional(),
   consultationFee: z.coerce.number().min(0).max(50000).nullable().optional(),
   isActive: z.boolean().default(true),
 });
+
+function slugifyDoctorName(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 140);
+}
 
 adminRouter.post(
   '/doctors',
@@ -329,26 +370,36 @@ adminRouter.post(
   async (req, res, next) => {
     try {
       const input = createDoctorSchema.parse(req.body);
+      const finalSlug = slugifyDoctorName(input.slug || input.fullName);
       const insertRes = await query<{
         id: number;
+        slug: string | null;
         department_id: number;
         full_name: string;
+        designation: string | null;
         qualifications: string;
         speciality: string;
+        fellowship: string | null;
+        tnmc_reg_no: string | null;
         consultation_fee: string | null;
         is_active: boolean;
       }>(
         `INSERT INTO doctors (
-           department_id, full_name, qualifications, speciality,
-           bio, profile_image_url, consultation_fee, is_active
+           department_id, slug, full_name, designation, qualifications, speciality,
+           fellowship, tnmc_reg_no, bio, profile_image_url, consultation_fee, is_active
          )
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-         RETURNING id, department_id, full_name, qualifications, speciality, consultation_fee, is_active`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+         RETURNING id, slug, department_id, full_name, designation, qualifications,
+                   speciality, fellowship, tnmc_reg_no, consultation_fee, is_active`,
         [
           input.departmentId,
+          finalSlug,
           input.fullName,
+          input.designation || null,
           input.qualifications,
           input.speciality,
+          input.fellowship || null,
+          input.tnmcRegNo || null,
           input.bio || null,
           input.profileImageUrl || null,
           input.consultationFee ?? null,
@@ -360,10 +411,14 @@ adminRouter.post(
       res.status(201).json({
         doctor: {
           id: row.id,
+          slug: row.slug,
           departmentId: row.department_id,
           fullName: row.full_name,
+          designation: row.designation,
           qualifications: row.qualifications,
           speciality: row.speciality,
+          fellowship: row.fellowship,
+          tnmcRegNo: row.tnmc_reg_no,
           consultationFee: row.consultation_fee !== null ? Number(row.consultation_fee) : null,
           isActive: row.is_active,
         },
@@ -393,30 +448,43 @@ adminRouter.patch(
 
       const updateRes = await query<{
         id: number;
+        slug: string | null;
         department_id: number;
         full_name: string;
+        designation: string | null;
         qualifications: string;
         speciality: string;
+        fellowship: string | null;
+        tnmc_reg_no: string | null;
         consultation_fee: string | null;
         is_active: boolean;
       }>(
         `UPDATE doctors
          SET department_id = COALESCE($1, department_id),
-             full_name = COALESCE($2, full_name),
-             qualifications = COALESCE($3, qualifications),
-             speciality = COALESCE($4, speciality),
-             bio = COALESCE($5, bio),
-             profile_image_url = COALESCE($6, profile_image_url),
-             consultation_fee = COALESCE($7, consultation_fee),
-             is_active = COALESCE($8, is_active),
+             slug = COALESCE($2, slug),
+             full_name = COALESCE($3, full_name),
+             designation = COALESCE($4, designation),
+             qualifications = COALESCE($5, qualifications),
+             speciality = COALESCE($6, speciality),
+             fellowship = COALESCE($7, fellowship),
+             tnmc_reg_no = COALESCE($8, tnmc_reg_no),
+             bio = COALESCE($9, bio),
+             profile_image_url = COALESCE($10, profile_image_url),
+             consultation_fee = COALESCE($11, consultation_fee),
+             is_active = COALESCE($12, is_active),
              updated_at = NOW()
-         WHERE id = $9
-         RETURNING id, department_id, full_name, qualifications, speciality, consultation_fee, is_active`,
+         WHERE id = $13
+         RETURNING id, slug, department_id, full_name, designation, qualifications,
+                   speciality, fellowship, tnmc_reg_no, consultation_fee, is_active`,
         [
           input.departmentId ?? null,
+          input.slug ? slugifyDoctorName(input.slug) : null,
           input.fullName ?? null,
+          input.designation === undefined ? null : input.designation,
           input.qualifications ?? null,
           input.speciality ?? null,
+          input.fellowship === undefined ? null : input.fellowship,
+          input.tnmcRegNo === undefined ? null : input.tnmcRegNo,
           input.bio === undefined ? null : input.bio || null,
           input.profileImageUrl === undefined ? null : input.profileImageUrl || null,
           input.consultationFee === undefined ? null : input.consultationFee,
@@ -429,10 +497,14 @@ adminRouter.patch(
       res.json({
         doctor: {
           id: row.id,
+          slug: row.slug,
           departmentId: row.department_id,
           fullName: row.full_name,
+          designation: row.designation,
           qualifications: row.qualifications,
           speciality: row.speciality,
+          fellowship: row.fellowship,
+          tnmcRegNo: row.tnmc_reg_no,
           consultationFee: row.consultation_fee !== null ? Number(row.consultation_fee) : null,
           isActive: row.is_active,
         },

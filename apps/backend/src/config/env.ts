@@ -18,6 +18,8 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default('8h'),
   ADMIN_DEFAULT_EMAIL: z.string().email().default('admin@kskorthocare.local'),
   ADMIN_DEFAULT_PASSWORD: z.string().min(8).default('ChangeMeNow!2026'),
+  YOUTUBE_API_KEY: z.string().trim().optional(),
+  YOUTUBE_CHANNEL_ID: z.string().trim().default('UCSGwrQSpU-4IxS5KUclXH_g'),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -54,6 +54,7 @@ const createAppointmentSchema = z.object({
     .optional()
     .or(z.literal('')),
   departmentId: z.coerce.number().int().positive(),
+  serviceId: z.coerce.number().int().positive().nullable().optional(),
   doctorId: z.coerce.number().int().positive().nullable().optional(),
   appointmentDate: z
     .string()
@@ -236,16 +237,17 @@ appointmentsRouter.post('/', async (req, res, next) => {
         created_at: string;
       }>(
         `INSERT INTO appointments (
-           reference_id, patient_id, department_id, doctor_id,
+           reference_id, patient_id, department_id, service_id, doctor_id,
            appointment_date, appointment_time, session_type,
            reason_for_visit, status, consent_accepted
          )
-         VALUES ($1, $2, $3, $4, $5::date, $6::time, $7, $8, 'Pending', TRUE)
+         VALUES ($1, $2, $3, $4, $5, $6::date, $7::time, $8, $9, 'Pending', TRUE)
          RETURNING id, reference_id, status, created_at`,
         [
           referenceId,
           patientId,
           department.id,
+          input.serviceId ?? null,
           doctor ? doctor.id : null,
           input.appointmentDate,
           input.appointmentTime,
@@ -263,6 +265,16 @@ appointmentsRouter.post('/', async (req, res, next) => {
         [appt.id]
       );
 
+      // Look up optional medical service title if provided
+      let resolvedServiceTitle: string | null = null;
+      if (input.serviceId) {
+        const svcRes = await client.query<{ title: string }>(
+          'SELECT title FROM medical_services WHERE id = $1',
+          [input.serviceId]
+        );
+        resolvedServiceTitle = svcRes.rows[0]?.title ?? null;
+      }
+
       return {
         id: appt.id,
         referenceId: appt.reference_id,
@@ -275,6 +287,8 @@ appointmentsRouter.post('/', async (req, res, next) => {
         email: input.email || null,
         departmentId: department.id,
         departmentName: department.name,
+        serviceId: input.serviceId ?? null,
+        serviceTitle: resolvedServiceTitle,
         doctorId: doctor ? doctor.id : null,
         doctorName: doctor ? doctor.full_name : 'To be assigned by clinic',
         doctorQualifications: doctor ? doctor.qualifications : null,
@@ -312,6 +326,7 @@ appointmentsRouter.get(
       const filterSchema = z.object({
         search: z.string().trim().max(120).optional(),
         departmentId: z.coerce.number().int().positive().optional(),
+        serviceId: z.coerce.number().int().positive().optional(),
         doctorId: z.coerce.number().int().positive().optional(),
         status: z.enum(APPOINTMENT_STATUSES).optional(),
         date: z
@@ -335,6 +350,10 @@ appointmentsRouter.get(
       if (filters.departmentId !== undefined) {
         params.push(filters.departmentId);
         conditions.push(`a.department_id = $${params.length}`);
+      }
+      if (filters.serviceId !== undefined) {
+        params.push(filters.serviceId);
+        conditions.push(`a.service_id = $${params.length}`);
       }
       if (filters.doctorId !== undefined) {
         params.push(filters.doctorId);
@@ -369,6 +388,8 @@ appointmentsRouter.get(
         patient_email: string | null;
         department_id: number;
         department_name: string;
+        service_id: number | null;
+        service_title: string | null;
         doctor_id: number | null;
         doctor_name: string | null;
         doctor_qualifications: string | null;
@@ -390,12 +411,15 @@ appointmentsRouter.get(
            p.email AS patient_email,
            dept.id AS department_id,
            dept.name AS department_name,
+           svc.id AS service_id,
+           svc.title AS service_title,
            doc.id AS doctor_id,
            doc.full_name AS doctor_name,
            doc.qualifications AS doctor_qualifications
          FROM appointments a
          INNER JOIN patients p ON p.id = a.patient_id
          INNER JOIN departments dept ON dept.id = a.department_id
+         LEFT JOIN medical_services svc ON svc.id = a.service_id
          LEFT JOIN doctors doc ON doc.id = a.doctor_id
          ${whereClause}
          ORDER BY a.appointment_date DESC, a.appointment_time ASC, a.created_at DESC
@@ -422,6 +446,8 @@ appointmentsRouter.get(
           email: r.patient_email,
           departmentId: r.department_id,
           departmentName: r.department_name,
+          serviceId: r.service_id,
+          serviceTitle: r.service_title,
           doctorId: r.doctor_id,
           doctorName: r.doctor_name ?? 'To be assigned by clinic',
           doctorQualifications: r.doctor_qualifications,
@@ -475,6 +501,8 @@ appointmentsRouter.get('/:id', async (req, res, next) => {
       patient_email: string | null;
       department_id: number;
       department_name: string;
+      service_id: number | null;
+      service_title: string | null;
       doctor_id: number | null;
       doctor_name: string | null;
       doctor_qualifications: string | null;
@@ -497,6 +525,8 @@ appointmentsRouter.get('/:id', async (req, res, next) => {
          p.email AS patient_email,
          dept.id AS department_id,
          dept.name AS department_name,
+         svc.id AS service_id,
+         svc.title AS service_title,
          doc.id AS doctor_id,
          doc.full_name AS doctor_name,
          doc.qualifications AS doctor_qualifications,
@@ -504,6 +534,7 @@ appointmentsRouter.get('/:id', async (req, res, next) => {
        FROM appointments a
        INNER JOIN patients p ON p.id = a.patient_id
        INNER JOIN departments dept ON dept.id = a.department_id
+       LEFT JOIN medical_services svc ON svc.id = a.service_id
        LEFT JOIN doctors doc ON doc.id = a.doctor_id
        WHERE ${whereSql}`,
       [paramVal]
@@ -561,6 +592,8 @@ appointmentsRouter.get('/:id', async (req, res, next) => {
         mobileNumber: row.patient_mobile,
         email: row.patient_email,
         departmentId: row.department_id,
+        serviceId: row.service_id,
+        serviceTitle: row.service_title,
         departmentName: row.department_name,
         doctorId: row.doctor_id,
         doctorName: row.doctor_name ?? 'To be assigned by clinic',

@@ -89,7 +89,7 @@ export function FacilitiesPage() {
               </h3>
               <p style={{ fontSize: 'var(--text-sm)' }}>
                 Enclosed consultation suites ensuring respectful patient-doctor
-                confidentiality across all 14 clinical departments.
+                confidentiality across all medical services and diagnostics.
               </p>
             </article>
           </div>

@@ -75,12 +75,16 @@ publicRouter.get('/doctors', async (req, res, next) => {
 
     const result = await query<{
       id: number;
+      slug: string | null;
       department_id: number;
       department_name: string;
       department_slug: string;
       full_name: string;
+      designation: string | null;
       qualifications: string;
       speciality: string;
+      fellowship: string | null;
+      tnmc_reg_no: string | null;
       bio: string | null;
       profile_image_url: string | null;
       consultation_fee: string | null;
@@ -88,12 +92,16 @@ publicRouter.get('/doctors', async (req, res, next) => {
     }>(
       `SELECT
          doc.id,
+         doc.slug,
          doc.department_id,
          dept.name AS department_name,
          dept.slug AS department_slug,
          doc.full_name,
+         doc.designation,
          doc.qualifications,
          doc.speciality,
+         doc.fellowship,
+         doc.tnmc_reg_no,
          doc.bio,
          doc.profile_image_url,
          doc.consultation_fee,
@@ -105,24 +113,111 @@ publicRouter.get('/doctors', async (req, res, next) => {
        FROM doctors doc
        INNER JOIN departments dept ON dept.id = doc.department_id
        WHERE ${conditions.join(' AND ')}
-       ORDER BY dept.display_order ASC, doc.full_name ASC`,
+       ORDER BY CASE
+         WHEN doc.slug = 'dr-ksk-meeran-hussain' THEN 0
+         WHEN doc.slug = 'dr-fathima-afshan-hs' THEN 1
+         ELSE 2
+       END, doc.id ASC`,
       params
     );
 
     res.json({
       doctors: result.rows.map((row) => ({
         id: row.id,
+        slug: row.slug,
         departmentId: row.department_id,
         departmentName: row.department_name,
         departmentSlug: row.department_slug,
         fullName: row.full_name,
+        designation: row.designation,
         qualifications: row.qualifications,
         speciality: row.speciality,
+        fellowship: row.fellowship,
+        tnmcRegNo: row.tnmc_reg_no,
         bio: row.bio,
         profileImageUrl: row.profile_image_url,
         consultationFee: row.consultation_fee !== null ? Number(row.consultation_fee) : null,
         hasConfiguredSchedule: Number(row.schedule_count) > 0,
       })),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+publicRouter.get('/doctors/:slug', async (req, res, next) => {
+  try {
+    const slug = req.params.slug;
+    const docRes = await query<{
+      id: number;
+      slug: string | null;
+      department_id: number;
+      department_name: string;
+      department_slug: string;
+      full_name: string;
+      designation: string | null;
+      qualifications: string;
+      speciality: string;
+      fellowship: string | null;
+      tnmc_reg_no: string | null;
+      bio: string | null;
+      profile_image_url: string | null;
+      consultation_fee: string | null;
+    }>(
+      `SELECT
+         doc.id, doc.slug, doc.department_id,
+         dept.name AS department_name, dept.slug AS department_slug,
+         doc.full_name, doc.designation, doc.qualifications, doc.speciality,
+         doc.fellowship, doc.tnmc_reg_no, doc.bio, doc.profile_image_url, doc.consultation_fee
+       FROM doctors doc
+       INNER JOIN departments dept ON dept.id = doc.department_id
+       WHERE doc.slug = $1 AND doc.is_active = TRUE`,
+      [slug]
+    );
+
+    if (docRes.rowCount === 0) {
+      throw new HttpError(404, 'Doctor profile not found.');
+    }
+
+    const row = docRes.rows[0];
+    const schedRes = await query<{
+      day_of_week: number;
+      session_type: 'Morning' | 'Evening';
+      start_time: string;
+      end_time: string;
+    }>(
+      `SELECT day_of_week, session_type,
+              to_char(start_time, 'HH24:MI') AS start_time,
+              to_char(end_time, 'HH24:MI') AS end_time
+       FROM doctor_availability
+       WHERE doctor_id = $1 AND is_active = TRUE
+       ORDER BY day_of_week ASC, start_time ASC`,
+      [row.id]
+    );
+
+    res.json({
+      doctor: {
+        id: row.id,
+        slug: row.slug,
+        departmentId: row.department_id,
+        departmentName: row.department_name,
+        departmentSlug: row.department_slug,
+        fullName: row.full_name,
+        designation: row.designation,
+        qualifications: row.qualifications,
+        speciality: row.speciality,
+        fellowship: row.fellowship,
+        tnmcRegNo: row.tnmc_reg_no,
+        bio: row.bio,
+        profileImageUrl: row.profile_image_url,
+        consultationFee: row.consultation_fee !== null ? Number(row.consultation_fee) : null,
+        confirmedSchedule: schedRes.rows.map((s) => ({
+          dayOfWeek: s.day_of_week,
+          sessionType: s.session_type,
+          startTime: s.start_time,
+          endTime: s.end_time,
+        })),
+      },
     });
   } catch (err) {
     next(err);

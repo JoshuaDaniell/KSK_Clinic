@@ -17,16 +17,16 @@ export function NotFoundPage() {
               Return to K.S.K Orthocare Clinic
             </h2>
             <p style={{ fontSize: 'var(--text-sm)', marginBottom: '1.25rem' }}>
-              You can return to our homepage or browse all 14 medical
-              departments.
+              You can return to our homepage or browse all medical services at
+              K.S.K Orthocare Clinic.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               <Link to="/" className="btn btn--primary">
                 <ArrowLeft size={15} aria-hidden="true" />
                 <span>Go to Homepage</span>
               </Link>
-              <Link to="/departments" className="btn btn--outline">
-                <span>View All Departments</span>
+              <Link to="/services" className="btn btn--outline">
+                <span>View Medical Services</span>
               </Link>
             </div>
           </div>

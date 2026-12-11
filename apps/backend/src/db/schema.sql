@@ -190,3 +190,54 @@ CREATE TABLE IF NOT EXISTS gallery_images (
 
 CREATE INDEX IF NOT EXISTS idx_gallery_images_published_order
   ON gallery_images (is_published, display_order ASC, id ASC);
+
+
+-- ==========================================================================
+-- Official Doctor Credentials & Medical Services Schema Upgrade
+-- ==========================================================================
+
+ALTER TABLE doctors ADD COLUMN IF NOT EXISTS slug VARCHAR(160) UNIQUE;
+ALTER TABLE doctors ADD COLUMN IF NOT EXISTS designation VARCHAR(160);
+ALTER TABLE doctors ADD COLUMN IF NOT EXISTS fellowship TEXT;
+ALTER TABLE doctors ADD COLUMN IF NOT EXISTS tnmc_reg_no VARCHAR(40);
+
+CREATE TABLE IF NOT EXISTS medical_services (
+  id SERIAL PRIMARY KEY,
+  slug VARCHAR(120) NOT NULL UNIQUE,
+  title VARCHAR(160) NOT NULL UNIQUE,
+  subtitle VARCHAR(200),
+  short_description TEXT NOT NULL,
+  overview TEXT NOT NULL,
+  what_it_involves TEXT NOT NULL,
+  when_to_seek_care TEXT NOT NULL,
+  facilities_note TEXT,
+  image_url TEXT,
+  image_alt VARCHAR(240),
+  linked_department_id INTEGER REFERENCES departments(id) ON DELETE SET NULL,
+  display_order SMALLINT NOT NULL DEFAULT 0,
+  is_featured BOOLEAN NOT NULL DEFAULT FALSE,
+  is_published BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_medical_services_published_order
+  ON medical_services (is_published, display_order ASC, id ASC);
+
+ALTER TABLE appointments
+  ADD COLUMN IF NOT EXISTS service_id INTEGER REFERENCES medical_services(id) ON DELETE SET NULL;
+
+CREATE TABLE IF NOT EXISTS youtube_videos (
+  id SERIAL PRIMARY KEY,
+  video_id VARCHAR(32) NOT NULL UNIQUE,
+  title VARCHAR(220) NOT NULL,
+  thumbnail_url TEXT NOT NULL,
+  video_url TEXT NOT NULL,
+  display_order SMALLINT NOT NULL DEFAULT 0,
+  is_published BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_youtube_videos_published_order
+  ON youtube_videos (is_published, display_order ASC, id ASC);

@@ -1,30 +1,93 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, CalendarPlus, CheckCircle2, Stethoscope, UserCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  Award,
+  BadgeCheck,
+  CalendarPlus,
+  Clock,
+  GraduationCap,
+  Stethoscope,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { DepartmentIcon } from '../components/DepartmentIcon';
 import { PageHero } from '../components/PageHero';
 import { SectionHeader } from '../components/SectionHeader';
 import { VerifiedNotice } from '../components/VerifiedNotice';
 import { CLINIC_INFO } from '../data/clinic';
-import { DEPARTMENTS } from '../data/departments';
+import { OFFICIAL_DOCTORS, type OfficialDoctorProfile } from '../data/doctors';
 import { type ApiDoctor, api } from '../lib/api';
 
+interface DisplayDoctor extends OfficialDoctorProfile {
+  hasConfiguredSchedule?: boolean;
+}
+
+function buildFallbackDoctors(): DisplayDoctor[] {
+  return OFFICIAL_DOCTORS.map((doc) => ({
+    ...doc,
+    hasConfiguredSchedule: false,
+  }));
+}
+
+function mapApiDoctor(doc: ApiDoctor): DisplayDoctor {
+  const slug =
+    doc.slug ||
+    doc.fullName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  const matchingOfficial = OFFICIAL_DOCTORS.find(
+    (item) =>
+      item.slug === slug ||
+      item.tnmcRegNo === doc.tnmcRegNo ||
+      item.fullName.toLowerCase() === doc.fullName.toLowerCase()
+  );
+
+  return {
+    id: doc.id,
+    slug: matchingOfficial?.slug || slug,
+    fullName: doc.fullName,
+    designation: doc.designation || matchingOfficial?.designation || 'Consultant',
+    qualifications: doc.qualifications,
+    speciality: doc.speciality,
+    fellowship: doc.fellowship ?? matchingOfficial?.fellowship ?? null,
+    tnmcRegNo: doc.tnmcRegNo ?? matchingOfficial?.tnmcRegNo ?? '',
+    departmentId: doc.departmentId,
+    departmentSlug:
+      doc.departmentSlug || matchingOfficial?.departmentSlug || 'orthopedics',
+    departmentName: doc.departmentName || matchingOfficial?.departmentName || '',
+    profileImageUrl:
+      doc.profileImageUrl ?? matchingOfficial?.profileImageUrl ?? null,
+    bio: doc.bio || matchingOfficial?.bio || doc.speciality,
+    consultationFee: doc.consultationFee ?? null,
+    isActive: doc.isActive ?? true,
+    hasConfiguredSchedule: doc.hasConfiguredSchedule,
+  };
+}
+
+function getInitials(name: string): string {
+  return name
+    .replace(/^Dr\.?\s*/i, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase();
+}
+
 export function DoctorsPage() {
-  const [liveDoctors, setLiveDoctors] = useState<ApiDoctor[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [doctors, setDoctors] = useState<DisplayDoctor[]>(buildFallbackDoctors);
 
   useEffect(() => {
     let active = true;
     api
       .getDoctors()
       .then((res) => {
-        if (active) setLiveDoctors(res.doctors);
+        if (active && res.doctors.length > 0) {
+          setDoctors(res.doctors.map(mapApiDoctor));
+        }
       })
       .catch(() => {
-        if (active) setLiveDoctors([]);
-      })
-      .finally(() => {
-        if (active) setLoaded(true);
+        // Keep official verified fallback profiles when offline
       });
     return () => {
       active = false;
@@ -34,162 +97,152 @@ export function DoctorsPage() {
   return (
     <>
       <PageHero
-        title="Doctors & Clinical Team"
-        subtitle="Verified specialists and department-wise consultation units at K.S.K Orthocare Clinic, Avadi."
+        title="Meet Our Doctors"
+        subtitle="Verified medical leadership and specialist clinicians at K.S.K Orthocare Clinic, Avadi."
         breadcrumbs={[{ label: 'Doctors' }]}
       />
-
-      {loaded && liveDoctors.length > 0 && (
-        <section className="section section--white">
-          <div className="container">
-            <SectionHeader
-              eyebrow="Verified Consultants"
-              title="Available Specialists"
-              lead="Select a verified specialist below to book an outpatient appointment directly."
-            />
-
-            <div className="team-grid">
-              {liveDoctors.map((doc) => {
-                const initials = doc.fullName
-                  .replace(/^Dr\.?\s*/i, '')
-                  .split(' ')
-                  .slice(0, 2)
-                  .map((p) => p[0])
-                  .join('')
-                  .toUpperCase();
-
-                return (
-                  <article key={doc.id} className="role-card">
-                    <div>
-                      <div className="role-card__header">
-                        <span className="doctor-avatar" style={{ width: '52px', height: '52px' }}>
-                          {doc.profileImageUrl ? (
-                            <img src={doc.profileImageUrl} alt={doc.fullName} />
-                          ) : (
-                            initials || <Stethoscope size={20} />
-                          )}
-                        </span>
-                        <div>
-                          <p className="role-card__dept">{doc.departmentName}</p>
-                          <h2 className="role-card__title">{doc.fullName}</h2>
-                        </div>
-                      </div>
-                      <p
-                        style={{
-                          fontSize: 'var(--text-xs)',
-                          fontWeight: 600,
-                          color: 'var(--color-teal-hover)',
-                          marginBottom: '0.35rem',
-                        }}
-                      >
-                        {doc.qualifications}
-                      </p>
-                      <p className="role-card__desc">{doc.speciality}</p>
-                      {doc.consultationFee !== null && (
-                        <p
-                          style={{
-                            fontSize: 'var(--text-xs)',
-                            fontWeight: 700,
-                            color: 'var(--color-navy)',
-                            marginBottom: '0.875rem',
-                          }}
-                        >
-                          Consultation Fee: ₹{doc.consultationFee.toFixed(0)}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="role-card__footer">
-                      <Link
-                        to={`/book-appointment?department=${encodeURIComponent(
-                          doc.departmentSlug ?? ''
-                        )}&doctorId=${doc.id}`}
-                        className="btn btn--primary"
-                        style={{ width: '100%', padding: '0.55rem 0.875rem', fontSize: 'var(--text-xs)' }}
-                      >
-                        <CalendarPlus size={14} aria-hidden="true" />
-                        <span>Book Appointment</span>
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
 
       <section className="section section--alabaster">
         <div className="container">
           <SectionHeader
-            eyebrow="Clinical Governance"
-            title="Department Specialist Units"
-            lead="K.S.K Orthocare Clinic operates across 14 medical specialties. Verified consultant profiles and schedules configured by clinic administration appear automatically above."
+            eyebrow="Official Clinical Leadership"
+            title="Qualified Medical Professionals"
+            lead="Credentials and Tamil Nadu Medical Council (TNMC) registration numbers published directly from K.S.K Orthocare Clinic's official documentation."
           />
 
-          <div style={{ marginBottom: '2rem' }}>
-            <VerifiedNotice
-              title="Verified Consultant Information Policy"
-              message={CLINIC_INFO.verifiedDoctorNotice}
-            />
-          </div>
+          <div className="official-doctors-grid">
+            {doctors.map((doc) => (
+              <article key={doc.slug} className="doctor-profile-card">
+                <div className="doctor-profile-card__media">
+                  {doc.profileImageUrl ? (
+                    <img
+                      src={doc.profileImageUrl}
+                      alt={doc.fullName}
+                      className={
+                        doc.slug.includes('fathima')
+                          ? 'doctor-portrait--fathima'
+                          : 'doctor-portrait--meeran'
+                      }
+                    />
+                  ) : (
+                    <div className="doctor-profile-card__monogram" aria-hidden="true">
+                      <span className="doctor-profile-card__monogram-letters">
+                        {getInitials(doc.fullName)}
+                      </span>
+                      <span className="doctor-profile-card__monogram-label">
+                        Verified Clinician Profile
+                      </span>
+                    </div>
+                  )}
+                </div>
 
-          <div className="team-grid">
-            {DEPARTMENTS.map((dept) => (
-              <article key={dept.id} className="role-card">
-                <div>
-                  <div className="role-card__header">
-                    <span className="role-card__avatar">
-                      <DepartmentIcon icon={dept.icon} size={22} />
+                <div className="doctor-profile-card__content">
+                  <div className="doctor-profile-card__top">
+                    <span className="doctor-profile-card__designation">
+                      <Stethoscope size={14} aria-hidden="true" />
+                      <span>{doc.designation}</span>
                     </span>
-                    <div>
-                      <p className="role-card__dept">{dept.category}</p>
-                      <h2 className="role-card__title">
-                        {dept.name} Specialist Unit
-                      </h2>
+                    {doc.tnmcRegNo && (
+                      <span className="doctor-profile-card__reg">
+                        <BadgeCheck size={14} aria-hidden="true" />
+                        <span>TNMC Reg. No: {doc.tnmcRegNo}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 className="doctor-profile-card__name">{doc.fullName}</h2>
+
+                  <div className="doctor-profile-card__meta-list">
+                    <div className="doctor-profile-card__meta-item">
+                      <GraduationCap size={16} aria-hidden="true" />
+                      <span>{doc.qualifications}</span>
+                    </div>
+
+                    <div className="doctor-profile-card__meta-item">
+                      <Stethoscope size={16} aria-hidden="true" />
+                      <span>{doc.speciality}</span>
+                    </div>
+
+                    {doc.fellowship && (
+                      <div className="doctor-profile-card__meta-item">
+                        <Award size={16} aria-hidden="true" />
+                        <span>{doc.fellowship}</span>
+                      </div>
+                    )}
+
+                    <div className="doctor-profile-card__meta-item">
+                      <Clock size={16} aria-hidden="true" />
+                      <span>
+                        {doc.hasConfiguredSchedule
+                          ? 'Consultation timings available in the booking calendar.'
+                          : 'Consultation timings confirmed directly by clinic reception or via admin scheduling.'}
+                      </span>
                     </div>
                   </div>
 
-                  <p className="role-card__desc">{dept.tagline}</p>
+                  {doc.consultationFee !== null && (
+                    <p className="doctor-profile-card__fee">
+                      Consultation Fee: ₹{doc.consultationFee.toFixed(0)}
+                    </p>
+                  )}
 
-                  <ul
-                    className="feature-list"
-                    style={{ marginTop: '0.75rem', marginBottom: '1rem', gap: '0.5rem' }}
-                  >
-                    {dept.clinicalFocus.slice(0, 2).map((focus) => (
-                      <li
-                        key={focus}
-                        className="feature-list__item"
-                        style={{ fontSize: 'var(--text-xs)' }}
-                      >
-                        <CheckCircle2 size={14} aria-hidden="true" />
-                        <span>{focus}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="role-card__footer" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
-                  <Link
-                    to={`/book-appointment?department=${encodeURIComponent(dept.slug)}`}
-                    className="btn btn--primary"
-                    style={{ padding: '0.45rem 0.75rem', fontSize: 'var(--text-xs)' }}
-                  >
-                    <CalendarPlus size={13} aria-hidden="true" />
-                    <span>Book Appointment</span>
-                  </Link>
-                  <Link
-                    to={`/departments/${dept.slug}`}
-                    className="role-card__link"
-                  >
-                    <UserCheck size={13} aria-hidden="true" />
-                    <span>Scope</span>
-                    <ArrowRight size={13} aria-hidden="true" />
-                  </Link>
+                  <div className="doctor-profile-card__actions">
+                    <Link
+                      to={`/doctors/${doc.slug}`}
+                      className="btn btn--secondary"
+                    >
+                      <span>View Profile</span>
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                    <Link
+                      to={`/book-appointment?${
+                        doc.id ? `doctorId=${doc.id}&` : ''
+                      }department=${encodeURIComponent(doc.departmentSlug)}`}
+                      className="btn btn--primary"
+                    >
+                      <CalendarPlus size={15} aria-hidden="true" />
+                      <span>Book Appointment</span>
+                    </Link>
+                  </div>
                 </div>
               </article>
             ))}
           </div>
+
+          <div style={{ marginTop: '2.5rem' }}>
+            <VerifiedNotice
+              title="Verified Consultant Policy"
+              message={CLINIC_INFO.verifiedDoctorNotice}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="section section--white">
+        <div
+          className="container"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '1.25rem',
+          }}
+        >
+          <div>
+            <p className="section-header__eyebrow">Care Scope</p>
+            <h2 style={{ fontSize: 'var(--text-2xl)', marginBottom: '0.4rem' }}>
+              Explore Our 13 Official Medical Services
+            </h2>
+            <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>
+              View detailed scopes for fracture care, joint pain treatment, diagnostics,
+              general medicine, pediatric and geriatric care.
+            </p>
+          </div>
+          <Link to="/services" className="btn btn--navy">
+            <span>Explore Medical Services</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       </section>
     </>

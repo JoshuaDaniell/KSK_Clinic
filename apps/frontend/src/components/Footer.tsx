@@ -1,170 +1,154 @@
 import {
-  Building2,
-  Clock,
-  Facebook,
+  ArrowRight,
+  ExternalLink,
   Instagram,
-  Linkedin,
   MapPin,
+  Phone,
   Youtube,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CLINIC_INFO } from '../data/clinic';
-import { DEPARTMENTS } from '../data/departments';
+import { OFFICIAL_SOCIAL_CHANNELS } from '../data/youtube';
 import { ClinicLogo } from './ClinicLogo';
+
+const FOOTER_QUICK_LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'About Us', to: '/about' },
+  { label: 'Medical Services', to: '/services' },
+  { label: 'Doctors', to: '/doctors' },
+  { label: 'Health Insights', to: '/blogs' },
+  { label: 'Gallery', to: '/gallery' },
+  { label: 'Contact', to: '/contact' },
+];
+
+const FOOTER_FEATURED_SERVICES = [
+  { label: 'Fracture Care', to: '/services/fracture-care' },
+  { label: 'Joint Pain Treatment', to: '/services/joint-pain-treatment' },
+  { label: 'Sports Injuries', to: '/services/sports-injuries' },
+  {
+    label: 'Physiotherapy & Rehabilitation',
+    to: '/services/physiotherapy-rehabilitation',
+  },
+  { label: 'Spine Surgery', to: '/services/spine-surgery' },
+  { label: 'Hip & Knee Replacement', to: '/services/hip-knee-replacement' },
+  { label: 'General Medicine', to: '/services/general-medicine' },
+];
 
 export function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer__main">
+        {/* COLUMN 1 – CLINIC IDENTITY */}
         <div>
           <Link to="/" aria-label="K.S.K Orthocare Clinic Home">
             <ClinicLogo variant="light" size="lg" />
           </Link>
           <p className="footer__about-text">
-            K.S.K Orthocare Clinic is a dedicated orthopaedic and multispeciality
-            outpatient healthcare centre serving families in Avadi and West Chennai
-            across 14 integrated clinical departments.
+            K.S.K Orthocare Clinic delivers dedicated orthopaedic care, fracture
+            and joint management, diagnostic support, physiotherapy, and outpatient
+            medical services for patients and families in Avadi, Chennai.
           </p>
-
-          <div className="footer__social" aria-label="Clinic social channels">
-            <Link
-              to="/contact"
-              className="footer__social-link"
-              aria-label="Facebook channel (placeholder)"
-              title="Clinic Facebook Channel"
-            >
-              <Facebook size={16} aria-hidden="true" />
-            </Link>
-            <Link
-              to="/contact"
-              className="footer__social-link"
-              aria-label="Instagram channel (placeholder)"
-              title="Clinic Instagram Channel"
-            >
-              <Instagram size={16} aria-hidden="true" />
-            </Link>
-            <Link
-              to="/contact"
-              className="footer__social-link"
-              aria-label="LinkedIn channel (placeholder)"
-              title="Clinic LinkedIn Channel"
-            >
-              <Linkedin size={16} aria-hidden="true" />
-            </Link>
-            <Link
-              to="/contact"
-              className="footer__social-link"
-              aria-label="YouTube channel (placeholder)"
-              title="Clinic YouTube Channel"
-            >
-              <Youtube size={16} aria-hidden="true" />
-            </Link>
-          </div>
         </div>
 
+        {/* COLUMN 2 – QUICK LINKS */}
         <div>
-          <h3 className="footer__heading">Explore & Resources</h3>
+          <h3 className="footer__heading">Quick Links</h3>
           <ul className="footer__links">
-            <li>
-              <Link to="/" className="footer__link">
-                Home
-              </Link>
-            </li>
-            <li>
-              <Link to="/about" className="footer__link">
-                About Us
-              </Link>
-            </li>
-            <li>
-              <Link to="/doctors" className="footer__link">
-                Doctors
-              </Link>
-            </li>
-            <li>
-              <Link to="/services" className="footer__link">
-                Clinical Services
-              </Link>
-            </li>
-            <li>
-              <Link to="/blogs" className="footer__link">
-                Health Insights (Blog)
-              </Link>
-            </li>
-            <li>
-              <Link to="/gallery" className="footer__link">
-                Clinic Photo Gallery
-              </Link>
-            </li>
-            <li>
-              <Link to="/facilities" className="footer__link">
-                Clinic Facilities
-              </Link>
-            </li>
-            <li>
-              <Link to="/patient-information" className="footer__link">
-                Patient Information
-              </Link>
-            </li>
-            <li>
-              <Link to="/book-appointment" className="footer__link">
-                Book Appointment
-              </Link>
-            </li>
-            <li>
-              <Link to="/admin" className="footer__link">
-                Admin Portal
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <h3 className="footer__heading">Medical Departments</h3>
-          <ul className="footer__links footer__links--two-col">
-            {DEPARTMENTS.map((dept) => (
-              <li key={dept.id}>
-                <Link
-                  to={`/departments/${dept.slug}`}
-                  className="footer__link"
-                >
-                  {dept.name}
+            {FOOTER_QUICK_LINKS.map((item) => (
+              <li key={item.to}>
+                <Link to={item.to} className="footer__link">
+                  {item.label}
                 </Link>
               </li>
             ))}
           </ul>
         </div>
 
+        {/* COLUMN 3 – OUR SERVICES */}
         <div>
-          <h3 className="footer__heading">Clinic Location & Contact</h3>
-          <div className="footer__contact-list">
+          <h3 className="footer__heading">Our Services</h3>
+          <ul className="footer__links">
+            {FOOTER_FEATURED_SERVICES.map((svc) => (
+              <li key={svc.to}>
+                <Link to={svc.to} className="footer__link">
+                  {svc.label}
+                </Link>
+              </li>
+            ))}
+            <li style={{ marginTop: '0.25rem' }}>
+              <Link
+                to="/services"
+                className="footer__link footer__link--highlight"
+              >
+                <span>View All Services</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        {/* COLUMN 4 – CONNECT WITH US */}
+        <div>
+          <h3 className="footer__heading">Connect With Us</h3>
+
+          <div className="footer__social-cards">
+            <a
+              href={OFFICIAL_SOCIAL_CHANNELS.youtube.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer__social-card"
+              aria-label="YouTube — Watch Our Healthcare Videos"
+            >
+              <span className="footer__social-card-icon footer__social-card-icon--yt">
+                <Youtube size={18} aria-hidden="true" />
+              </span>
+              <span className="footer__social-card-text">
+                <strong>YouTube</strong>
+                <span>{OFFICIAL_SOCIAL_CHANNELS.youtube.ctaLabel}</span>
+              </span>
+              <ExternalLink size={13} aria-hidden="true" className="footer__social-card-ext" />
+            </a>
+
+            <a
+              href={OFFICIAL_SOCIAL_CHANNELS.instagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer__social-card"
+              aria-label="Instagram — Follow Our Clinic"
+            >
+              <span className="footer__social-card-icon footer__social-card-icon--ig">
+                <Instagram size={18} aria-hidden="true" />
+              </span>
+              <span className="footer__social-card-text">
+                <strong>Instagram</strong>
+                <span>{OFFICIAL_SOCIAL_CHANNELS.instagram.ctaLabel}</span>
+              </span>
+              <ExternalLink size={13} aria-hidden="true" className="footer__social-card-ext" />
+            </a>
+          </div>
+
+          <div className="footer__contact-list" style={{ marginTop: '1.1rem' }}>
             <div className="footer__contact-item">
-              <MapPin size={17} aria-hidden="true" />
+              <Phone size={16} aria-hidden="true" />
               <div>
-                <strong>{CLINIC_INFO.name}</strong>
+                <strong>Clinic Telephone</strong>
+                <div>
+                  <a
+                    href={CLINIC_INFO.phoneHref}
+                    style={{ color: '#FFFFFF', fontWeight: 600 }}
+                  >
+                    {CLINIC_INFO.phoneDisplay}
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="footer__contact-item">
+              <MapPin size={16} aria-hidden="true" />
+              <div>
+                <strong>Clinic Address</strong>
                 <div>{CLINIC_INFO.addressLine1}</div>
                 <div>{CLINIC_INFO.addressLine2}</div>
-              </div>
-            </div>
-
-            <div className="footer__contact-item">
-              <Building2 size={17} aria-hidden="true" />
-              <div>
-                <strong>Outpatient Reception</strong>
-                <div>
-                  In-person registration and department guidance available at the
-                  JB Estate front desk.
-                </div>
-              </div>
-            </div>
-
-            <div className="footer__contact-item">
-              <Clock size={17} aria-hidden="true" />
-              <div>
-                <strong>Consultation Schedules</strong>
-                <div>
-                  Administrator-configured timings visible in our online booking
-                  calendar and at clinic reception.
-                </div>
               </div>
             </div>
           </div>
@@ -175,9 +159,10 @@ export function Footer() {
         <div className="container footer__bottom-inner">
           <span>{CLINIC_INFO.copyright}</span>
           <div className="footer__bottom-links">
-            <Link to="/blogs">Health Insights</Link>
-            <Link to="/gallery">Gallery</Link>
-            <Link to="/contact">Contact Us</Link>
+            <Link to="/facilities">Facilities</Link>
+            <Link to="/patient-information">Patient Information</Link>
+            <Link to="/book-appointment">Book Appointment</Link>
+            <Link to="/admin">Admin Portal</Link>
           </div>
         </div>
       </div>
