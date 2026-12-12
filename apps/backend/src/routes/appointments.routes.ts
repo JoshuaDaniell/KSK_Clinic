@@ -63,6 +63,7 @@ const createAppointmentSchema = z.object({
     .string()
     .regex(/^\d{2}:\d{2}$/, 'Appointment time must be HH:MM'),
   reasonForVisit: z.string().trim().max(500).optional().or(z.literal('')),
+  visitType: z.enum(['New Patient', 'Previous Patient']).default('New Patient'),
   consentAccepted: z.literal(true, {
     errorMap: () => ({ message: 'Privacy consent must be accepted before confirming.' }),
   }),
@@ -239,9 +240,9 @@ appointmentsRouter.post('/', async (req, res, next) => {
         `INSERT INTO appointments (
            reference_id, patient_id, department_id, service_id, doctor_id,
            appointment_date, appointment_time, session_type,
-           reason_for_visit, status, consent_accepted
+           reason_for_visit, visit_type, status, consent_accepted
          )
-         VALUES ($1, $2, $3, $4, $5, $6::date, $7::time, $8, $9, 'Pending', TRUE)
+         VALUES ($1, $2, $3, $4, $5, $6::date, $7::time, $8, $9, $10, 'Pending', TRUE)
          RETURNING id, reference_id, status, created_at`,
         [
           referenceId,
@@ -253,6 +254,7 @@ appointmentsRouter.post('/', async (req, res, next) => {
           input.appointmentTime,
           matchingSlot.session,
           input.reasonForVisit || null,
+          input.visitType,
         ]
       );
 
@@ -301,6 +303,7 @@ appointmentsRouter.post('/', async (req, res, next) => {
         appointmentTimeLabel: formatTimeLabel(input.appointmentTime),
         sessionType: matchingSlot.session,
         reasonForVisit: input.reasonForVisit || null,
+        visitType: input.visitType,
       };
     });
 
@@ -379,6 +382,7 @@ appointmentsRouter.get(
         appointment_time: string;
         session_type: string;
         reason_for_visit: string | null;
+        visit_type: string;
         admin_notes: string | null;
         created_at: string;
         patient_name: string;
@@ -402,6 +406,7 @@ appointmentsRouter.get(
            to_char(a.appointment_time, 'HH24:MI') AS appointment_time,
            a.session_type,
            a.reason_for_visit,
+           a.visit_type,
            a.admin_notes,
            a.created_at,
            p.full_name AS patient_name,
@@ -437,6 +442,7 @@ appointmentsRouter.get(
           appointmentTimeLabel: formatTimeLabel(r.appointment_time),
           sessionType: r.session_type,
           reasonForVisit: r.reason_for_visit,
+          visitType: r.visit_type,
           adminNotes: r.admin_notes,
           createdAt: r.created_at,
           patientName: r.patient_name,
@@ -492,6 +498,7 @@ appointmentsRouter.get('/:id', async (req, res, next) => {
       appointment_time: string;
       session_type: string;
       reason_for_visit: string | null;
+      visit_type: string;
       admin_notes: string | null;
       created_at: string;
       patient_name: string;
@@ -516,6 +523,7 @@ appointmentsRouter.get('/:id', async (req, res, next) => {
          to_char(a.appointment_time, 'HH24:MI') AS appointment_time,
          a.session_type,
          a.reason_for_visit,
+         a.visit_type,
          a.admin_notes,
          a.created_at,
          p.full_name AS patient_name,
@@ -584,6 +592,7 @@ appointmentsRouter.get('/:id', async (req, res, next) => {
         appointmentTimeLabel: formatTimeLabel(row.appointment_time),
         sessionType: row.session_type,
         reasonForVisit: row.reason_for_visit,
+        visitType: row.visit_type,
         ...(admin ? { adminNotes: row.admin_notes } : {}),
         createdAt: row.created_at,
         patientName: row.patient_name,

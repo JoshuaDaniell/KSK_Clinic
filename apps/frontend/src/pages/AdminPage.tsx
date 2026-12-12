@@ -872,7 +872,11 @@ export function AdminPage() {
                 <div className="summary-row__label">Patient</div>
                 <div className="summary-row__value">
                   {detailModal.appointment.patientName} ({detailModal.appointment.age}y,{' '}
-                  {detailModal.appointment.gender})
+                  {detailModal.appointment.gender}
+                  {detailModal.appointment.visitType
+                    ? ` • ${detailModal.appointment.visitType}`
+                    : ''}
+                  )
                 </div>
               </div>
               <div>

@@ -227,6 +227,9 @@ CREATE INDEX IF NOT EXISTS idx_medical_services_published_order
 ALTER TABLE appointments
   ADD COLUMN IF NOT EXISTS service_id INTEGER REFERENCES medical_services(id) ON DELETE SET NULL;
 
+ALTER TABLE appointments
+  ADD COLUMN IF NOT EXISTS visit_type VARCHAR(24) NOT NULL DEFAULT 'New Patient';
+
 CREATE TABLE IF NOT EXISTS youtube_videos (
   id SERIAL PRIMARY KEY,
   video_id VARCHAR(32) NOT NULL UNIQUE,

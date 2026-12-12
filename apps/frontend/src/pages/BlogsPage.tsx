@@ -19,10 +19,11 @@ import {
   type BlogCategory,
   type BlogPostDetail,
   type BlogPostSummary,
-  SAMPLE_BLOG_CATEGORIES,
-  SAMPLE_BLOG_POSTS,
+  BLOGGER_BLOG_URL,
+  BLOG_CATEGORIES,
+  BLOG_POSTS,
 } from '../data/blogs';
-import { api } from '../lib/api';
+import { loadHealthInsights } from '../lib/bloggerFeed';
 
 const PAGE_SIZE = 9;
 
@@ -37,8 +38,8 @@ function formatPublishedDate(iso: string): string {
 }
 
 export function BlogsPage() {
-  const [categories, setCategories] = useState<BlogCategory[]>(SAMPLE_BLOG_CATEGORIES);
-  const [posts, setPosts] = useState<Array<BlogPostSummary | BlogPostDetail>>(SAMPLE_BLOG_POSTS);
+  const [categories, setCategories] = useState<BlogCategory[]>(BLOG_CATEGORIES);
+  const [posts, setPosts] = useState<Array<BlogPostSummary | BlogPostDetail>>(BLOG_POSTS);
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
@@ -48,14 +49,11 @@ export function BlogsPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([api.getBlogCategories(), api.getBlogPosts()])
-      .then(([catRes, postRes]) => {
+    loadHealthInsights()
+      .then(({ categories: loadedCats, posts: loadedPosts }) => {
         if (!active) return;
-        if (catRes.categories.length > 0) setCategories(catRes.categories);
-        if (postRes.posts.length > 0) setPosts(postRes.posts);
-      })
-      .catch(() => {
-        // Retain rich 30-article sample educational library when offline or DB not yet configured
+        if (loadedCats.length > 0) setCategories(loadedCats);
+        if (loadedPosts.length > 0) setPosts(loadedPosts);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -127,7 +125,7 @@ export function BlogsPage() {
     <>
       <PageHero
         title="Health Insights & Medical Knowledge"
-        subtitle="Evidence-informed patient education across orthopaedics, bone and joint care, pediatrics, women’s health, cardiology, physiotherapy, and preventive nutrition."
+        subtitle="Patient education, orthopaedic care guides, and recovery journeys published on the official K.S.K Orthocare Clinic Blog."
         breadcrumbs={[{ label: 'Health Insights' }]}
       />
 
@@ -135,8 +133,8 @@ export function BlogsPage() {
         <div className="container">
           <div style={{ marginBottom: '1.5rem' }}>
             <VerifiedNotice
-              title="Medical Editorial Review Notice"
-              message="These educational articles provide general patient awareness and are clearly labeled as pending final clinician sign-off. They do not replace an in-person clinical evaluation."
+              title="Connected to Official K.S.K Orthocare Clinic Blog"
+              message={`Articles on this page sync directly with ${BLOGGER_BLOG_URL}. General medical information is for patient education and does not replace an in-person clinical evaluation.`}
             />
           </div>
 

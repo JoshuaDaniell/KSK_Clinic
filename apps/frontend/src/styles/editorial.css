@@ -1661,6 +1661,220 @@
   transform: translateY(-1px);
 }
 
+/* ==========================================================================
+   Single-Page Appointment Booking System
+   ========================================================================== */
+
+.single-booking-layout {
+  display: grid;
+  grid-template-columns: 1.45fr 0.85fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.single-booking-main {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.single-booking-sidebar {
+  position: sticky;
+  top: 96px;
+}
+
+.single-booking-summary-card {
+  border-top: 4px solid var(--color-teal);
+}
+
+.single-booking-sec-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.single-booking-sec-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: var(--color-navy);
+  color: var(--color-white);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.visit-type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.visit-type-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-white);
+  color: var(--color-navy);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.visit-type-btn:hover {
+  border-color: var(--color-teal);
+}
+
+.visit-type-btn.is-selected {
+  border-color: var(--color-teal);
+  background-color: var(--color-teal-tint);
+  color: var(--color-navy);
+  box-shadow: 0 0 0 1px var(--color-teal);
+}
+
+.single-services-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.single-service-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.single-service-pill:hover {
+  border-color: var(--color-teal);
+  background-color: var(--color-alabaster);
+}
+
+.single-service-pill.is-selected {
+  border-color: var(--color-teal);
+  background-color: var(--color-teal-tint);
+  box-shadow: 0 0 0 1px var(--color-teal);
+}
+
+.single-service-pill__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-teal-subtle);
+  color: var(--color-teal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.single-service-pill.is-selected .single-service-pill__icon {
+  background-color: var(--color-teal);
+  color: var(--color-white);
+}
+
+.single-service-pill__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.single-service-pill__text strong {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-navy);
+  line-height: 1.3;
+}
+
+.single-service-pill__text small {
+  font-size: 0.7rem;
+  color: var(--color-steel);
+  line-height: 1.3;
+  margin-top: 0.1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.doctor-match-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background-color: var(--color-teal-subtle);
+  color: var(--color-teal-hover);
+  padding: 0.16rem 0.45rem;
+  border-radius: var(--radius-sm);
+}
+
+.single-summary-list {
+  margin: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.single-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px dashed var(--color-border);
+  font-size: var(--text-xs);
+}
+
+.single-summary-row dt {
+  color: var(--color-steel);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.single-summary-row dd {
+  margin: 0;
+  text-align: right;
+  color: var(--color-navy);
+  font-weight: 600;
+}
+
+.form-input.is-invalid {
+  border-color: #DC2626;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12);
+}
+
+@media (max-width: 1080px) {
+  .single-booking-layout {
+    grid-template-columns: 1fr;
+  }
+  .single-booking-sidebar {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .single-services-grid,
+  .visit-type-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 1240px) {
   .medical-services-grid--all {
     grid-template-columns: repeat(3, minmax(0, 1fr));

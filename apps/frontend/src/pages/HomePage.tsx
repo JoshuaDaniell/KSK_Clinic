@@ -25,7 +25,8 @@ import { SectionHeader } from '../components/SectionHeader';
 import { ServiceIcon } from '../components/ServiceIcon';
 import { VerifiedNotice } from '../components/VerifiedNotice';
 import { YouTubeShowcaseSection } from '../components/YouTubeShowcaseSection';
-import { SAMPLE_BLOG_POSTS } from '../data/blogs';
+import { BLOG_POSTS, type BlogPostDetail } from '../data/blogs';
+import { loadHealthInsights } from '../lib/bloggerFeed';
 import {
   CLINIC_FACILITIES,
   CLINIC_INFO,
@@ -89,9 +90,21 @@ export function HomePage() {
   const [services, setServices] =
     useState<MedicalServiceItem[]>(OFFICIAL_SERVICES);
   const [doctors, setDoctors] = useState<OfficialDoctorProfile[]>(OFFICIAL_DOCTORS);
+  const [latestBlogs, setLatestBlogs] = useState<BlogPostDetail[]>(() =>
+    BLOG_POSTS.slice(0, 3)
+  );
 
   useEffect(() => {
     let active = true;
+    loadHealthInsights()
+      .then(({ posts }) => {
+        if (active && posts.length > 0) {
+          setLatestBlogs(posts.slice(0, 3));
+        }
+      })
+      .catch(() => {
+        // Keep bundled official Blogger posts
+      });
     api
       .getServices()
       .then((res) => {
@@ -180,7 +193,7 @@ export function HomePage() {
             </h1>
 
             <p className="hero__subtitle">
-              Dedicated to supporting your mobility, health and well-being
+              Dedicated to support your mobility, health and well-being
               through professional medical care.
             </p>
 
@@ -391,7 +404,7 @@ export function HomePage() {
           <SectionHeader
             eyebrow="OUR MEDICAL SERVICES"
             title="Comprehensive Medical Services Under One Roof"
-            lead="At K.S.K Orthocare Clinic, we provide orthopaedic-focused care and a range of healthcare services dedicated to supporting your health, mobility and well-being."
+            lead="At K.S.K Orthocare Clinic, we provide orthopaedic-focused care and a range of healthcare services dedicated to support your health, mobility and well-being."
             action={
               <Link to="/services" className="btn btn--secondary">
                 <span>View All Services</span>
@@ -670,9 +683,7 @@ export function HomePage() {
           />
 
           <div className="blog-grid">
-            {[SAMPLE_BLOG_POSTS[0], SAMPLE_BLOG_POSTS[24], SAMPLE_BLOG_POSTS[21]]
-              .filter(Boolean)
-              .map((post) => (
+            {latestBlogs.map((post) => (
                 <article key={post.id} className="blog-card">
                   {post.featuredImage && (
                     <Link to={`/blogs/${post.slug}`} className="blog-card__media">

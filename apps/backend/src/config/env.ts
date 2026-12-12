@@ -20,6 +20,9 @@ const envSchema = z.object({
   ADMIN_DEFAULT_PASSWORD: z.string().min(8).default('ChangeMeNow!2026'),
   YOUTUBE_API_KEY: z.string().trim().optional(),
   YOUTUBE_CHANNEL_ID: z.string().trim().default('UCSGwrQSpU-4IxS5KUclXH_g'),
+  BLOGGER_API_KEY: z.string().trim().optional(),
+  BLOGGER_BLOG_URL: z.string().trim().default('https://kskorthocare.blogspot.com/'),
+  BLOGGER_BLOG_ID: z.string().trim().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

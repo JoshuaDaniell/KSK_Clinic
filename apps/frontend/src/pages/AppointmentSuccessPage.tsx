@@ -251,7 +251,10 @@ export function AppointmentSuccessPage() {
                 </div>
                 <div>
                   <div className="summary-row__label">Patient Name</div>
-                  <div className="summary-row__value">{appointment.patientName}</div>
+                  <div className="summary-row__value">
+                    {appointment.patientName}
+                    {appointment.visitType ? ` (${appointment.visitType})` : ''}
+                  </div>
                 </div>
                 <div>
                   <div className="summary-row__label">Medical Service</div>

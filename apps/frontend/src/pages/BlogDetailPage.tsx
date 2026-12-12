@@ -5,6 +5,7 @@ import {
   Calendar,
   CalendarPlus,
   Clock,
+  ExternalLink,
   PhoneCall,
   UserCheck,
 } from 'lucide-react';
@@ -14,9 +15,8 @@ import { VerifiedNotice } from '../components/VerifiedNotice';
 import {
   type BlogPostDetail,
   type BlogPostSummary,
-  SAMPLE_BLOG_POSTS,
 } from '../data/blogs';
-import { api } from '../lib/api';
+import { loadHealthInsightBySlug } from '../lib/bloggerFeed';
 
 interface TocHeading {
   id: string;
@@ -52,22 +52,11 @@ export function BlogDetailPage() {
     let active = true;
     setLoading(true);
 
-    api
-      .getBlogPostBySlug(slug)
+    loadHealthInsightBySlug(slug)
       .then((res) => {
         if (!active) return;
         setPost(res.post);
         setRelated(res.related);
-      })
-      .catch(() => {
-        if (!active) return;
-        const sample = SAMPLE_BLOG_POSTS.find((p) => p.slug === slug) ?? null;
-        setPost(sample);
-        if (sample) {
-          setRelated(
-            SAMPLE_BLOG_POSTS.filter((p) => p.slug !== slug).slice(0, 3)
-          );
-        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -92,6 +81,7 @@ export function BlogDetailPage() {
     const lines = post.content.split(/\r?\n/);
     const parsedBlocks: Array<
       | { type: 'h2' | 'h3'; text: string; id: string }
+      | { type: 'ul'; items: string[] }
       | { type: 'p'; text: string }
     > = [];
     const headings: TocHeading[] = [];
@@ -110,6 +100,14 @@ export function BlogDetailPage() {
         const id = slugifyHeading(text);
         headings.push({ id, text, level: 2 });
         parsedBlocks.push({ type: 'h2', text, id });
+      } else if (line.startsWith('- ')) {
+        const itemText = line.slice(2).trim();
+        const prev = parsedBlocks[parsedBlocks.length - 1];
+        if (prev && prev.type === 'ul') {
+          prev.items.push(itemText);
+        } else {
+          parsedBlocks.push({ type: 'ul', items: [itemText] });
+        }
       } else {
         parsedBlocks.push({ type: 'p', text: line });
       }
@@ -236,8 +234,47 @@ export function BlogDetailPage() {
                       </h3>
                     );
                   }
+                  if (block.type === 'ul') {
+                    return (
+                      <ul
+                        key={`ul-${index}`}
+                        style={{
+                          paddingLeft: '1.35rem',
+                          marginBottom: '1.15rem',
+                          display: 'grid',
+                          gap: '0.45rem',
+                          color: 'var(--color-ink)',
+                          lineHeight: 1.7,
+                        }}
+                      >
+                        {block.items.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    );
+                  }
                   return <p key={`p-${index}`}>{block.text}</p>;
                 })}
+
+                {post.externalUrl && (
+                  <div
+                    style={{
+                      marginTop: '1.75rem',
+                      paddingTop: '1.25rem',
+                      borderTop: '1px solid var(--color-border)',
+                    }}
+                  >
+                    <a
+                      href={post.externalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn--secondary"
+                    >
+                      <span>View Original Article on KSK OrthoCare Blog</span>
+                      <ExternalLink size={15} aria-hidden="true" />
+                    </a>
+                  </div>
+                )}
               </div>
             </article>
 

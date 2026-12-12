@@ -7,6 +7,11 @@ import {
   requireRole,
 } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errorHandler.js';
+import {
+  buildBloggerCategories,
+  fetchBloggerPosts,
+  isBloggerConfigured,
+} from '../services/blogger.service.js';
 import { imageUploadMiddleware, saveValidatedImage } from '../utils/upload.js';
 
 export const blogsRouter = Router();
@@ -28,6 +33,18 @@ function slugify(value: string): string {
 // Public: list categories
 blogsRouter.get('/categories', async (_req, res, next) => {
   try {
+    if (isBloggerConfigured()) {
+      try {
+        const posts = await fetchBloggerPosts();
+        if (posts.length > 0) {
+          res.json({ categories: buildBloggerCategories(posts) });
+          return;
+        }
+      } catch {
+        // Fallback cleanly to PostgreSQL categories if external Blogger API is unreachable
+      }
+    }
+
     const result = await query<{
       id: number;
       slug: string;
@@ -65,6 +82,29 @@ blogsRouter.get('/', async (req, res, next) => {
       search: z.string().trim().max(120).optional(),
     });
     const parsed = schema.parse(req.query);
+
+    if (isBloggerConfigured()) {
+      try {
+        const allPosts = await fetchBloggerPosts();
+        if (allPosts.length > 0) {
+          const filtered = allPosts.filter((post) => {
+            if (parsed.category && post.categorySlug !== parsed.category) {
+              return false;
+            }
+            if (parsed.search) {
+              const q = parsed.search.toLowerCase();
+              const hay = `${post.title} ${post.excerpt} ${post.content} ${post.categoryName}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
+          res.json({ posts: filtered });
+          return;
+        }
+      } catch {
+        // Fallback cleanly to PostgreSQL if external Blogger API is unreachable
+      }
+    }
 
     const conditions: string[] = ["p.status = 'published'"];
     const params: unknown[] = [];
@@ -205,6 +245,31 @@ blogsRouter.get(
 blogsRouter.get('/:slug', async (req, res, next) => {
   try {
     const slug = req.params.slug;
+
+    if (isBloggerConfigured()) {
+      try {
+        const allPosts = await fetchBloggerPosts();
+        if (allPosts.length > 0) {
+          const found = allPosts.find((p) => p.slug === slug);
+          if (!found) {
+            throw new HttpError(404, 'Health article not found.');
+          }
+          const related = allPosts
+            .filter((p) => p.slug !== slug)
+            .sort((a, b) =>
+              Number(b.categorySlug === found.categorySlug) -
+              Number(a.categorySlug === found.categorySlug)
+            )
+            .slice(0, 3);
+          res.json({ post: found, related });
+          return;
+        }
+      } catch (err) {
+        if (err instanceof HttpError) throw err;
+        // Fallback cleanly to PostgreSQL if external Blogger API is unreachable
+      }
+    }
+
     const postRes = await query<{
       id: number;
       title: string;

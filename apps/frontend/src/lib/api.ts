@@ -76,6 +76,7 @@ export interface AppointmentRecord {
   appointmentTimeLabel: string;
   sessionType: 'Morning' | 'Evening';
   reasonForVisit: string | null;
+  visitType?: 'New Patient' | 'Previous Patient' | string;
   adminNotes?: string | null;
   createdAt: string;
   patientName: string;
@@ -105,6 +106,7 @@ export interface CreateAppointmentPayload {
   appointmentDate: string;
   appointmentTime: string;
   reasonForVisit?: string;
+  visitType?: 'New Patient' | 'Previous Patient';
   consentAccepted: true;
 }
 
@@ -152,22 +154,49 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers ?? {}),
-    },
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(init?.headers ?? {}),
+      },
+    });
+  } catch {
     throw new ApiError(
-      res.status,
-      data.error || 'Request failed. Please try again.',
-      data.details
+      0,
+      'Unable to connect to the clinic booking server. Please verify the backend API is running or call 97914 86151.'
     );
   }
+
+  const rawText = await res.text();
+  let data: { error?: string; message?: string; details?: Record<string, string[]> } = {};
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      data = {};
+    }
+  }
+
+  if (!res.ok) {
+    const serverMessage =
+      data.error ||
+      data.message ||
+      (res.status >= 500
+        ? `Clinic booking server is unavailable (HTTP ${res.status}). Ensure the backend server and PostgreSQL database are running.`
+        : `Booking API returned HTTP ${res.status}.`);
+    throw new ApiError(res.status, serverMessage, data.details);
+  }
+
+  if (rawText && Object.keys(data).length === 0 && !rawText.trim().startsWith('{')) {
+    throw new ApiError(
+      502,
+      'Received an unexpected non-JSON response from the server. Ensure API proxy / VITE_API_BASE_URL is configured.'
+    );
+  }
+
   return data as T;
 }
 
