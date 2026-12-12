@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Footer } from './Footer';
 import { Header } from './Header';
+import { AnalyticsTracker } from './AnalyticsTracker';
 import { ScrollToTop } from './ScrollToTop';
 
 interface LayoutProps {
@@ -14,6 +15,7 @@ export function Layout({ children }: LayoutProps) {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <ScrollToTop />
+      <AnalyticsTracker />
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
