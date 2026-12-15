@@ -29,7 +29,8 @@ export const OFFICIAL_DOCTORS: OfficialDoctorProfile[] = [
     fullName: 'Dr. KSK Meeran Hussain',
     designation: 'Consultant Orthopaedic Surgeon',
     qualifications: 'MBBS, DNB (Orthopaedics), FIJR',
-    speciality: 'Orthopaedics, Fracture Care & Joint Replacement',
+    speciality:
+      'Orthopedic Surgeon Specialist — All Bones, Joints & Spine Diseases',
     fellowship: 'Fellowship in Joint Replacements (DePuy Synthes)',
     tnmcRegNo: '118493',
     departmentId: 8,
@@ -46,7 +47,8 @@ export const OFFICIAL_DOCTORS: OfficialDoctorProfile[] = [
     fullName: 'Dr. Fathima Afshan H.S',
     designation: 'Consultant Physician',
     qualifications: 'MBBS, MD (CMC Vellore)',
-    speciality: 'General Medicine & Outpatient Care',
+    speciality:
+      'Pathologist, Women Wellness, Diabetology, Paediatric, Geriatric & General Care',
     fellowship: null,
     tnmcRegNo: '123446',
     departmentId: 1,
@@ -58,3 +60,18 @@ export const OFFICIAL_DOCTORS: OfficialDoctorProfile[] = [
     isActive: true,
   },
 ];
+
+export function resolveDoctorSpeciality(
+  speciality: string,
+  official?: Pick<OfficialDoctorProfile, 'speciality'> | null
+): string {
+  const normalized = speciality.trim();
+  if (
+    (normalized === 'General Medicine & Outpatient Care' ||
+      normalized === 'Orthopaedics, Fracture Care & Joint Replacement') &&
+    official?.speciality
+  ) {
+    return official.speciality;
+  }
+  return speciality;
+}

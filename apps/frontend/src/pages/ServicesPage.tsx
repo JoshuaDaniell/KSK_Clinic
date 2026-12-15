@@ -98,8 +98,8 @@ export function ServicesPage() {
 
           <div className="services-hero__media">
             <img
-              src="/images/clinic/clinic-director-desk.jpg"
-              alt="Consultant evaluation and medical services at K.S.K Orthocare Clinic"
+              src="/images/clinic/hero-orthopaedic-surgeon.jpg"
+              alt="Dr. KSK Meeran Hussain consulting at K.S.K Orthocare Clinic"
             />
           </div>
         </div>

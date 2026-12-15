@@ -20,7 +20,6 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { ClinicMapCard } from '../components/ClinicMapCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { ServiceIcon } from '../components/ServiceIcon';
 import { VerifiedNotice } from '../components/VerifiedNotice';
@@ -34,7 +33,11 @@ import {
   type ClinicalPillar,
   WHY_CHOOSE_PILLARS,
 } from '../data/clinic';
-import { OFFICIAL_DOCTORS, type OfficialDoctorProfile } from '../data/doctors';
+import {
+  OFFICIAL_DOCTORS,
+  type OfficialDoctorProfile,
+  resolveDoctorSpeciality,
+} from '../data/doctors';
 import { GALLERY_ITEMS } from '../data/gallery';
 import { type MedicalServiceItem, OFFICIAL_SERVICES } from '../data/services';
 import { type ApiDoctor, api } from '../lib/api';
@@ -70,7 +73,7 @@ function mapApiDoctor(doc: ApiDoctor): OfficialDoctorProfile {
     fullName: doc.fullName,
     designation: doc.designation || matching?.designation || 'Consultant',
     qualifications: doc.qualifications,
-    speciality: doc.speciality,
+    speciality: resolveDoctorSpeciality(doc.speciality, matching),
     fellowship: doc.fellowship ?? matching?.fellowship ?? null,
     tnmcRegNo: doc.tnmcRegNo ?? matching?.tnmcRegNo ?? '',
     departmentId: doc.departmentId,
@@ -152,7 +155,30 @@ export function HomePage() {
   return (
     <>
       {/* Hero Section */}
-      <section className="hero hero--animated">
+      <section className="hero hero--animated hero--video-bg">
+        <div className="hero__video-layer" aria-hidden="true">
+          {prefersReducedMotion ? (
+            <img
+              src="/images/clinic/hero-video-poster.jpg"
+              alt=""
+              className="hero__video-element"
+            />
+          ) : (
+            <video
+              className="hero__video-element"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              poster="/images/clinic/hero-video-poster.jpg"
+            >
+              <source src="/videos/clinic-hero-loop.mp4" type="video/mp4" />
+            </video>
+          )}
+          <div className="hero__video-scrim" />
+        </div>
+
         <motion.div
           className="hero__orb hero__orb--teal"
           aria-hidden="true"
@@ -240,11 +266,7 @@ export function HomePage() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           >
-            <motion.div
-              className="hero__floating-badge"
-              animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-            >
+            <div className="hero__floating-badge">
               <img
                 src="/images/ksk-logo.png?v=2"
                 alt="K.S.K Orthocare Clinic Crest"
@@ -278,12 +300,12 @@ export function HomePage() {
                   Orthopaedic & Outpatient Medical Care
                 </div>
               </div>
-            </motion.div>
+            </div>
 
             <div className="hero__photo-frame">
               <img
-                src="/images/clinic/hero-orthopaedic-surgeon.jpg"
-                alt="Dr. KSK Meeran Hussain in consultation suite at K.S.K Orthocare Clinic"
+                src="/images/clinic/hero-dr-ksk-home.jpg"
+                alt="Dr. KSK Meeran Hussain, Consultant Orthopaedic Surgeon at K.S.K Orthocare Clinic"
               />
             </div>
 
@@ -398,23 +420,20 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 2. Our Medical Services (All 13 Official Services) */}
+      {/* 2. Our Medical Services (4 Featured Highlights + Link to Full 13-Service Catalog) */}
       <section className="section section--alabaster">
         <div className="container">
           <SectionHeader
             eyebrow="OUR MEDICAL SERVICES"
             title="Comprehensive Medical Services Under One Roof"
             lead="At K.S.K Orthocare Clinic, we provide orthopaedic-focused care and a range of healthcare services dedicated to support your health, mobility and well-being."
-            action={
-              <Link to="/services" className="btn btn--secondary">
-                <span>View All Services</span>
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            }
           />
 
-          <div className="medical-services-grid medical-services-grid--all">
-            {services.map((service) => (
+          <div className="medical-services-grid medical-services-grid--home">
+            {(services.filter((s) => s.isFeatured).length >= 4
+              ? services.filter((s) => s.isFeatured).slice(0, 4)
+              : services.slice(0, 4)
+            ).map((service) => (
               <article key={service.slug} className="medical-service-card">
                 <Link
                   to={`/services/${service.slug}`}
@@ -762,8 +781,8 @@ export function HomePage() {
       {/* 10. Contact and Location */}
       <section className="section section--white">
         <div className="container">
-          <div className="location-grid">
-            <div className="contact-card">
+          <div className="home-location-horizontal-card">
+            <div className="home-location-horizontal-card__header">
               <div>
                 <p className="section-header__eyebrow">
                   Visit K.S.K Orthocare Clinic
@@ -772,66 +791,18 @@ export function HomePage() {
                   style={{
                     fontSize: 'var(--text-2xl)',
                     fontWeight: 700,
-                    marginBottom: '0.5rem',
+                    marginBottom: '0.35rem',
                   }}
                 >
-                  Location, Phone & Directions
+                  Location, Phone &amp; Directions
                 </h2>
-                <p style={{ fontSize: 'var(--text-sm)' }}>
+                <p style={{ fontSize: 'var(--text-sm)', margin: 0 }}>
                   Reach our Avadi outpatient clinic directly by telephone or
                   schedule a consultation online.
                 </p>
-
-                <div className="contact-detail-list">
-                  <div className="contact-detail">
-                    <span className="contact-detail__icon">
-                      <MapPin size={18} aria-hidden="true" />
-                    </span>
-                    <div>
-                      <p className="contact-detail__label">Clinic Address</p>
-                      <p className="contact-detail__value">
-                        {CLINIC_INFO.addressLine1}
-                        <br />
-                        {CLINIC_INFO.addressLine2}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="contact-detail">
-                    <span className="contact-detail__icon">
-                      <Phone size={18} aria-hidden="true" />
-                    </span>
-                    <div>
-                      <p className="contact-detail__label">Clinic Phone</p>
-                      <p className="contact-detail__value">
-                        <a
-                          href={CLINIC_INFO.phoneHref}
-                          style={{
-                            color: 'var(--color-teal-hover)',
-                            fontWeight: 700,
-                          }}
-                        >
-                          {CLINIC_INFO.phoneDisplay}
-                        </a>
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="contact-detail">
-                    <span className="contact-detail__icon">
-                      <Clock size={18} aria-hidden="true" />
-                    </span>
-                    <div>
-                      <p className="contact-detail__label">Opening Hours</p>
-                      <p className="contact-detail__value">
-                        {CLINIC_INFO.openingHoursNotice}
-                      </p>
-                    </div>
-                  </div>
-                </div>
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.875rem' }}>
+              <div className="home-location-horizontal-card__actions">
                 <a href={CLINIC_INFO.phoneHref} className="btn btn--primary">
                   <Phone size={15} aria-hidden="true" />
                   <span>Call {CLINIC_INFO.phoneDisplay}</span>
@@ -852,50 +823,56 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="location-visual">
-              <div className="location-visual__grid-bg" aria-hidden="true" />
-              <div className="location-visual__content">
-                <span className="location-pin-badge">
-                  <MapPin size={13} aria-hidden="true" />
-                  <span>Avadi • Chennai 600054</span>
+            <div className="home-location-horizontal-card__details">
+              <div className="home-location-detail-item">
+                <span className="contact-detail__icon">
+                  <MapPin size={18} aria-hidden="true" />
                 </span>
-                <h3>Alpha towers, TNHB Mig V Block</h3>
-                <p>
-                  {CLINIC_INFO.fullAddress}. Serving patients and families across
-                  Avadi and neighbouring West Chennai localities.
-                </p>
-
-                <ClinicMapCard />
+                <div>
+                  <p className="contact-detail__label">Clinic Address</p>
+                  <p className="contact-detail__value">
+                    {CLINIC_INFO.addressLine1}
+                    <br />
+                    {CLINIC_INFO.addressLine2}
+                  </p>
+                </div>
               </div>
 
-              <div className="location-landmarks">
+              <div className="home-location-detail-item">
+                <span className="contact-detail__icon">
+                  <Phone size={18} aria-hidden="true" />
+                </span>
                 <div>
-                  <p className="location-landmark__label">Building</p>
-                  <p className="location-landmark__val">
-                    Alpha towers, 3, block 4
+                  <p className="contact-detail__label">Clinic Phone</p>
+                  <p className="contact-detail__value">
+                    <a
+                      href={CLINIC_INFO.phoneHref}
+                      style={{
+                        color: 'var(--color-teal-hover)',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {CLINIC_INFO.phoneDisplay}
+                    </a>
                   </p>
                 </div>
+              </div>
+
+              <div className="home-location-detail-item">
+                <span className="contact-detail__icon">
+                  <Clock size={18} aria-hidden="true" />
+                </span>
                 <div>
-                  <p className="location-landmark__label">Neighbourhood</p>
-                  <p className="location-landmark__val">TNHB Mig V Block</p>
-                </div>
-                <div>
-                  <p className="location-landmark__label">City & State</p>
-                  <p className="location-landmark__val">
-                    Avadi, Chennai, Tamil Nadu
-                  </p>
-                </div>
-                <div>
-                  <p className="location-landmark__label">Phone</p>
-                  <p className="location-landmark__val">
-                    {CLINIC_INFO.phoneDisplay}
+                  <p className="contact-detail__label">Opening Hours</p>
+                  <p className="contact-detail__value">
+                    {CLINIC_INFO.openingHoursNotice}
                   </p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div style={{ marginTop: '2rem' }}>
+          <div style={{ marginTop: '1.75rem' }}>
             <VerifiedNotice
               title="Verified Information Standard"
               message={CLINIC_INFO.verifiedFeedbackNotice}

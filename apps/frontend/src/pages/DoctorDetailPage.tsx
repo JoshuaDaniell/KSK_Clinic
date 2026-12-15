@@ -14,7 +14,11 @@ import {
 import { Link, useParams } from 'react-router-dom';
 import { PageHero } from '../components/PageHero';
 import { CLINIC_INFO } from '../data/clinic';
-import { OFFICIAL_DOCTORS, type OfficialDoctorProfile } from '../data/doctors';
+import {
+  OFFICIAL_DOCTORS,
+  type OfficialDoctorProfile,
+  resolveDoctorSpeciality,
+} from '../data/doctors';
 import { OFFICIAL_SERVICES } from '../data/services';
 import { type ApiDoctor, api } from '../lib/api';
 
@@ -68,7 +72,7 @@ function mapApiDetail(doc: ApiDoctor): DetailedDoctor {
     fullName: doc.fullName,
     designation: doc.designation || matchingOfficial?.designation || 'Consultant',
     qualifications: doc.qualifications,
-    speciality: doc.speciality,
+    speciality: resolveDoctorSpeciality(doc.speciality, matchingOfficial),
     fellowship: doc.fellowship ?? matchingOfficial?.fellowship ?? null,
     tnmcRegNo: doc.tnmcRegNo ?? matchingOfficial?.tnmcRegNo ?? '',
     departmentId: doc.departmentId,

@@ -4,6 +4,9 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 interface BookingCalendarProps {
   selectedDate: string;
   onSelectDate: (isoDate: string) => void;
+  availableWeekdays?: number[] | null;
+  blockedDates?: string[];
+  compact?: boolean;
 }
 
 function getTodayISO(): string {
@@ -32,9 +35,28 @@ const MONTH_NAMES = [
   'December',
 ];
 
-export function BookingCalendar({ selectedDate, onSelectDate }: BookingCalendarProps) {
+export function BookingCalendar({
+  selectedDate,
+  onSelectDate,
+  availableWeekdays,
+  blockedDates,
+  compact = false,
+}: BookingCalendarProps) {
   const todayISO = useMemo(() => getTodayISO(), []);
   const [todayYear, todayMonth] = todayISO.split('-').map(Number);
+
+  const availableWeekdaySet = useMemo(
+    () =>
+      availableWeekdays && availableWeekdays.length > 0
+        ? new Set(availableWeekdays)
+        : null,
+    [availableWeekdays]
+  );
+
+  const blockedDateSet = useMemo(
+    () => new Set(blockedDates ?? []),
+    [blockedDates]
+  );
 
   const initialParts = selectedDate
     ? selectedDate.split('-').map(Number)
@@ -81,7 +103,10 @@ export function BookingCalendar({ selectedDate, onSelectDate }: BookingCalendarP
   }, [viewYear, viewMonth]);
 
   return (
-    <div className="calendar-box" aria-label="Appointment Date Calendar">
+    <div
+      className={`calendar-box${compact ? ' calendar-box--compact' : ''}`}
+      aria-label="Appointment Date Calendar"
+    >
       <div className="calendar-header">
         <button
           type="button"
@@ -90,7 +115,7 @@ export function BookingCalendar({ selectedDate, onSelectDate }: BookingCalendarP
           disabled={isPrevMonthDisabled}
           aria-label="Previous month"
         >
-          <ChevronLeft size={16} />
+          <ChevronLeft size={compact ? 15 : 16} />
         </button>
 
         <span className="calendar-month-label">
@@ -103,7 +128,7 @@ export function BookingCalendar({ selectedDate, onSelectDate }: BookingCalendarP
           onClick={goNextMonth}
           aria-label="Next month"
         >
-          <ChevronRight size={16} />
+          <ChevronRight size={compact ? 15 : 16} />
         </button>
       </div>
 
@@ -119,18 +144,24 @@ export function BookingCalendar({ selectedDate, onSelectDate }: BookingCalendarP
             return <span key={`empty-${index}`} />;
           }
           const isPast = cell.iso < todayISO;
+          const weekday = new Date(`${cell.iso}T00:00:00Z`).getUTCDay();
+          const isWeekdayUnavailable =
+            availableWeekdaySet !== null && !availableWeekdaySet.has(weekday);
+          const isBlocked = blockedDateSet.has(cell.iso);
+          const isDisabled = isPast || isWeekdayUnavailable || isBlocked;
           const isSelected = cell.iso === selectedDate;
           const isToday = cell.iso === todayISO;
+          const isAvailable = !isDisabled && !isSelected;
 
           return (
             <button
               key={cell.iso}
               type="button"
-              disabled={isPast}
+              disabled={isDisabled}
               onClick={() => onSelectDate(cell.iso!)}
               className={`calendar-day${isSelected ? ' is-selected' : ''}${
                 isToday ? ' is-today' : ''
-              }`}
+              }${isAvailable ? ' is-available' : ''}`}
               aria-label={`Select ${cell.iso}`}
               aria-pressed={isSelected}
             >
@@ -138,6 +169,21 @@ export function BookingCalendar({ selectedDate, onSelectDate }: BookingCalendarP
             </button>
           );
         })}
+      </div>
+
+      <div className="calendar-legend" aria-hidden="true">
+        <span className="calendar-legend__item">
+          <span className="calendar-legend__dot calendar-legend__dot--today" />
+          Today
+        </span>
+        <span className="calendar-legend__item">
+          <span className="calendar-legend__dot calendar-legend__dot--available" />
+          Available
+        </span>
+        <span className="calendar-legend__item">
+          <span className="calendar-legend__dot calendar-legend__dot--selected" />
+          Selected
+        </span>
       </div>
     </div>
   );

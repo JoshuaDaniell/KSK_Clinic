@@ -22,15 +22,15 @@ export const OFFICIAL_SERVICES: MedicalServiceItem[] = [
     id: 1,
     slug: 'fracture-care',
     title: 'Fracture Care',
-    subtitle: 'Acute Trauma, Casting & Alignment Follow-Up',
+    subtitle: 'Operative & Non-Operative Management',
     shortDescription:
-      'Outpatient fracture assessment, X-ray review, plaster cast and splint immobilization, and structured healing follow-up.',
+      'Operative and non-operative fracture management, outpatient assessment, X-ray review, plaster cast immobilization, and structured healing follow-up.',
     overview:
-      'Our Fracture Care service provides timely outpatient assessment and stabilization for bone fractures, hairline cracks, and acute limb injuries, backed by in-house X-ray evaluation and structured orthopaedic follow-up.',
+      'Our Fracture Care service provides comprehensive operative and non-operative management for bone fractures, hairline cracks, and acute limb injuries, backed by in-house X-ray evaluation and structured orthopaedic follow-up.',
     whatItInvolves: [
       'Clinical examination of the injured limb and joint stability',
       'In-house X-ray evaluation to confirm bone alignment',
-      'Plaster cast, splint, or brace immobilization when indicated',
+      'Non-operative plaster cast, splint, or brace immobilization and operative fixation planning when indicated',
       'Periodic follow-up reviews and transition to guided physiotherapy',
     ],
     whenToSeekCare: [
@@ -106,15 +106,15 @@ export const OFFICIAL_SERVICES: MedicalServiceItem[] = [
     id: 4,
     slug: 'sports-injuries',
     title: 'Sports Injuries',
-    subtitle: 'Ligament & Tendon Repair',
+    subtitle: 'Ligament & Tendon Repair • Operative & Non-Operative Management',
     shortDescription:
-      'Evaluation and rehabilitation for ligament sprains, tendon tears, overuse strains, and safe return-to-activity planning.',
+      'Operative and non-operative management for ligament sprains, tendon tears, overuse strains, and safe return-to-activity planning.',
     overview:
-      'Our Sports Injuries service supports recreational athletes, students, and active adults recovering from ankle sprains, knee ligament injuries, rotator cuff strain, and tendonitis—spanning accurate diagnosis, ligament & tendon repair pathways, and progressive rehabilitation.',
+      'Our Sports Injuries service supports recreational athletes, students, and active adults recovering from ankle sprains, knee ligament injuries, rotator cuff strain, and tendonitis—spanning accurate diagnosis, operative and non-operative management, ligament & tendon repair pathways, and progressive rehabilitation.',
     whatItInvolves: [
       'Focused ligament laxity and tendon integrity assessment',
       'Imaging review to evaluate partial vs. complete tears',
-      'Surgical and non-surgical ligament & tendon repair planning',
+      'Operative and non-operative management including ligament & tendon repair planning',
       'Structured return-to-sport strength and agility conditioning',
     ],
     whenToSeekCare: [

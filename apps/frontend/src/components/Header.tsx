@@ -3,14 +3,18 @@ import {
   ArrowRight,
   CalendarPlus,
   ChevronDown,
+  Facebook,
+  Instagram,
   MapPin,
   Menu,
   Phone,
   X,
+  Youtube,
 } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { CLINIC_INFO } from '../data/clinic';
 import { OFFICIAL_SERVICES } from '../data/services';
+import { OFFICIAL_SOCIAL_CHANNELS } from '../data/youtube';
 import { ClinicLogo } from './ClinicLogo';
 import { ServiceIcon } from './ServiceIcon';
 
@@ -64,9 +68,6 @@ export function Header() {
             </NavLink>
             <NavLink to="/patient-information" className={topBarLinkClass}>
               Patient Information
-            </NavLink>
-            <NavLink to="/admin" className={topBarLinkClass}>
-              Admin Portal
             </NavLink>
           </nav>
         </div>
@@ -167,6 +168,39 @@ export function Header() {
           </nav>
 
           <div className="nav-actions">
+            <div className="header-social-links" aria-label="Official clinic social media">
+              <a
+                href={OFFICIAL_SOCIAL_CHANNELS.facebook.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="header-social-link header-social-link--fb"
+                aria-label="Facebook — Watch Clinic Updates"
+                title="Facebook"
+              >
+                <Facebook size={15} aria-hidden="true" />
+              </a>
+              <a
+                href={OFFICIAL_SOCIAL_CHANNELS.instagram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="header-social-link header-social-link--ig"
+                aria-label="Instagram — Follow Our Clinic"
+                title="Instagram"
+              >
+                <Instagram size={15} aria-hidden="true" />
+              </a>
+              <a
+                href={OFFICIAL_SOCIAL_CHANNELS.youtube.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="header-social-link header-social-link--yt"
+                aria-label="YouTube — Watch Healthcare Videos"
+                title="YouTube"
+              >
+                <Youtube size={15} aria-hidden="true" />
+              </a>
+            </div>
+
             <Link to="/book-appointment" className="nav-cta">
               <CalendarPlus size={15} aria-hidden="true" />
               <span>Book Appointment</span>
@@ -246,15 +280,41 @@ export function Header() {
               <NavLink to="/contact" className={mobileLinkClass}>
                 Contact
               </NavLink>
+              <div className="mobile-drawer__social" aria-label="Official clinic social media">
+                <a
+                  href={OFFICIAL_SOCIAL_CHANNELS.facebook.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mobile-drawer__social-link"
+                >
+                  <Facebook size={15} aria-hidden="true" />
+                  <span>Facebook</span>
+                </a>
+                <a
+                  href={OFFICIAL_SOCIAL_CHANNELS.instagram.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mobile-drawer__social-link"
+                >
+                  <Instagram size={15} aria-hidden="true" />
+                  <span>Instagram</span>
+                </a>
+                <a
+                  href={OFFICIAL_SOCIAL_CHANNELS.youtube.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mobile-drawer__social-link"
+                >
+                  <Youtube size={15} aria-hidden="true" />
+                  <span>YouTube</span>
+                </a>
+              </div>
               <div className="mobile-drawer__divider" />
               <NavLink to="/facilities" className={mobileLinkClass}>
                 Facilities
               </NavLink>
               <NavLink to="/patient-information" className={mobileLinkClass}>
                 Patient Information
-              </NavLink>
-              <NavLink to="/admin" className={mobileLinkClass}>
-                Admin Portal
               </NavLink>
             </div>
 

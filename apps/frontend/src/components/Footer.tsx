@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   ExternalLink,
+  Facebook,
   Instagram,
   MapPin,
   Phone,
@@ -125,6 +126,23 @@ export function Footer() {
               </span>
               <ExternalLink size={13} aria-hidden="true" className="footer__social-card-ext" />
             </a>
+
+            <a
+              href={OFFICIAL_SOCIAL_CHANNELS.facebook.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer__social-card"
+              aria-label="Facebook — Watch Clinic Updates"
+            >
+              <span className="footer__social-card-icon footer__social-card-icon--fb">
+                <Facebook size={18} aria-hidden="true" />
+              </span>
+              <span className="footer__social-card-text">
+                <strong>Facebook</strong>
+                <span>{OFFICIAL_SOCIAL_CHANNELS.facebook.ctaLabel}</span>
+              </span>
+              <ExternalLink size={13} aria-hidden="true" className="footer__social-card-ext" />
+            </a>
           </div>
 
           <div className="footer__contact-list" style={{ marginTop: '1.1rem' }}>
@@ -162,7 +180,6 @@ export function Footer() {
             <Link to="/facilities">Facilities</Link>
             <Link to="/patient-information">Patient Information</Link>
             <Link to="/book-appointment">Book Appointment</Link>
-            <Link to="/admin">Admin Portal</Link>
           </div>
         </div>
       </div>

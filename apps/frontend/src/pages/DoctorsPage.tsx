@@ -13,7 +13,11 @@ import { PageHero } from '../components/PageHero';
 import { SectionHeader } from '../components/SectionHeader';
 import { VerifiedNotice } from '../components/VerifiedNotice';
 import { CLINIC_INFO } from '../data/clinic';
-import { OFFICIAL_DOCTORS, type OfficialDoctorProfile } from '../data/doctors';
+import {
+  OFFICIAL_DOCTORS,
+  type OfficialDoctorProfile,
+  resolveDoctorSpeciality,
+} from '../data/doctors';
 import { type ApiDoctor, api } from '../lib/api';
 
 interface DisplayDoctor extends OfficialDoctorProfile {
@@ -47,7 +51,7 @@ function mapApiDoctor(doc: ApiDoctor): DisplayDoctor {
     fullName: doc.fullName,
     designation: doc.designation || matchingOfficial?.designation || 'Consultant',
     qualifications: doc.qualifications,
-    speciality: doc.speciality,
+    speciality: resolveDoctorSpeciality(doc.speciality, matchingOfficial),
     fellowship: doc.fellowship ?? matchingOfficial?.fellowship ?? null,
     tnmcRegNo: doc.tnmcRegNo ?? matchingOfficial?.tnmcRegNo ?? '',
     departmentId: doc.departmentId,

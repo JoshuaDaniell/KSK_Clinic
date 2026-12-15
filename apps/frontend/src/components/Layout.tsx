@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
+import { AnalyticsTracker } from './AnalyticsTracker';
+import { ClinicalHighlightBanner } from './ClinicalHighlightBanner';
 import { Footer } from './Footer';
 import { Header } from './Header';
-import { AnalyticsTracker } from './AnalyticsTracker';
 import { ScrollToTop } from './ScrollToTop';
 
 interface LayoutProps {
@@ -20,6 +21,7 @@ export function Layout({ children }: LayoutProps) {
         Skip to main content
       </a>
       <Header />
+      <ClinicalHighlightBanner />
       <main id="main-content" key={pathname} className="page-transition" style={{ flex: 1 }}>
         {children}
       </main>

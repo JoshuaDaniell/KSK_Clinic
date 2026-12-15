@@ -13,6 +13,11 @@ export const OFFICIAL_SOCIAL_CHANNELS = {
     url: 'https://www.instagram.com/ksk_orthocare_avadi',
     ctaLabel: 'Follow Our Clinic',
   },
+  facebook: {
+    name: 'Facebook',
+    url: 'https://www.facebook.com/watch/?v=2092776228000594',
+    ctaLabel: 'Watch Clinic Updates',
+  },
 } as const;
 
 export interface YoutubeVideoItem {
