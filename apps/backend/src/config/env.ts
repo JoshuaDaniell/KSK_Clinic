@@ -23,6 +23,8 @@ const envSchema = z.object({
   BLOGGER_API_KEY: z.string().trim().optional(),
   BLOGGER_BLOG_URL: z.string().trim().default('https://kskorthocare.blogspot.com/'),
   BLOGGER_BLOG_ID: z.string().trim().optional(),
+  GOOGLE_PLACES_API_KEY: z.string().trim().optional(),
+  GOOGLE_PLACE_ID: z.string().trim().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

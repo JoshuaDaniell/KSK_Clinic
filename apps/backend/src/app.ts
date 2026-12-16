@@ -10,6 +10,7 @@ import { blogsRouter } from './routes/blogs.routes.js';
 import { galleryRouter } from './routes/gallery.routes.js';
 import { mediaRouter } from './routes/media.routes.js';
 import { publicRouter } from './routes/public.routes.js';
+import { reviewsRouter } from './routes/reviews.routes.js';
 import { servicesRouter } from './routes/services.routes.js';
 import { youtubeRouter } from './routes/youtube.routes.js';
 
@@ -43,6 +44,7 @@ export function createApp() {
   app.use('/api/media', mediaRouter);
   app.use('/api/services', servicesRouter);
   app.use('/api/youtube', youtubeRouter);
+  app.use('/api/reviews', reviewsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

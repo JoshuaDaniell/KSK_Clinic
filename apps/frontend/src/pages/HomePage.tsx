@@ -20,6 +20,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { GoogleReviewsSection } from '../components/GoogleReviewsSection';
 import { SectionHeader } from '../components/SectionHeader';
 import { ServiceIcon } from '../components/ServiceIcon';
 import { VerifiedNotice } from '../components/VerifiedNotice';
@@ -778,7 +779,10 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 10. Contact and Location */}
+      {/* 10. Verified Google Patient Reviews */}
+      <GoogleReviewsSection />
+
+      {/* 11. Contact and Location */}
       <section className="section section--white">
         <div className="container">
           <div className="home-location-horizontal-card">

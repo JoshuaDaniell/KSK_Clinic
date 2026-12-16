@@ -1,5 +1,6 @@
 import type { BlogCategory, BlogPostDetail, BlogPostSummary } from '../data/blogs';
 import type { GalleryItem } from '../data/gallery';
+import type { GoogleReviewItem } from '../data/googleReviews';
 import type { MedicalServiceItem } from '../data/services';
 import type { YoutubeVideoItem } from '../data/youtube';
 
@@ -737,4 +738,16 @@ export const api = {
     request<{ source: 'youtube_api' | 'database'; videos: YoutubeVideoItem[] }>(
       '/youtube/videos'
     ),
+
+  // Verified Google Business Profile reviews (when Google Places API is configured on backend)
+  getGoogleReviews: () =>
+    request<{
+      configured: boolean;
+      summary: {
+        rating: number;
+        totalReviews: number;
+        googleMapsUrl: string | null;
+      };
+      reviews: GoogleReviewItem[];
+    }>('/reviews'),
 };
