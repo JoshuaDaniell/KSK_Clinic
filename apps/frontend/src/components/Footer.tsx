@@ -104,8 +104,16 @@ export function Footer() {
               <MapPin size={16} aria-hidden="true" />
               <div>
                 <strong>Clinic Address</strong>
-                <div>{CLINIC_INFO.addressLine1}</div>
-                <div>{CLINIC_INFO.addressLine2}</div>
+                <a
+                  href={CLINIC_INFO.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer__address-link"
+                  title="Open in Google Maps"
+                >
+                  <div>{CLINIC_INFO.addressLine1}</div>
+                  <div>{CLINIC_INFO.addressLine2}</div>
+                </a>
               </div>
             </div>
           </div>

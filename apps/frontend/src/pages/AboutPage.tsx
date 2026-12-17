@@ -167,8 +167,38 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* Simple 3-Step Patient Journey */}
+      {/* Our Journey of Growth (2024 -> 2026) */}
       <section className="section section--alabaster">
+        <div className="container">
+          <SectionHeader
+            eyebrow="Our Journey of Growth"
+            title="Growing With Your Trust: 2024 to 2026"
+            align="center"
+          />
+
+          <div className="about-growth-showcase">
+            <div className="about-growth-showcase__media">
+              <img
+                src="/images/clinic/our-journey-growth.jpg"
+                alt="K.S.K Orthocare Clinic journey of growth from a 500 sq. ft. clinic in 2024 to a 2,000 sq. ft. world-class orthopaedic facility in 2026"
+                loading="lazy"
+              />
+            </div>
+            <p className="about-growth-showcase__desc">
+              Founded in Avadi in 2024 as a 500 sq. ft. outpatient clinic, K.S.K
+              Orthocare Clinic has expanded by 2026 into a 2,000 sq. ft.
+              orthopaedic and multispeciality centre trusted by families across
+              Chennai. Bringing together TNMC-registered specialists, on-site
+              X-Ray, ECG, and bone density diagnostics, and structured
+              physiotherapy under one roof, we remain committed to
+              non-operative recovery first and patient-centric care.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Simple 3-Step Patient Journey */}
+      <section className="section section--white">
         <div className="container">
           <SectionHeader
             eyebrow="Simple & Comforting Experience"
@@ -218,7 +248,7 @@ export function AboutPage() {
       </section>
 
       {/* Meet Our Qualified Specialists */}
-      <section className="section section--white">
+      <section className="section section--alabaster">
         <div className="container">
           <SectionHeader
             eyebrow="Our Medical Team"
@@ -305,7 +335,7 @@ export function AboutPage() {
       </section>
 
       {/* Mission, Values & Why Families Choose Us */}
-      <section className="section section--alabaster">
+      <section className="section section--white">
         <div className="container">
           <SectionHeader
             eyebrow="Our Clinical Values"
@@ -384,7 +414,7 @@ export function AboutPage() {
       </section>
 
       {/* Friendly Bottom Call to Action */}
-      <section className="section section--white" style={{ paddingTop: '2.5rem', paddingBottom: '3.5rem' }}>
+      <section className="section section--alabaster" style={{ paddingTop: '2.5rem', paddingBottom: '3.5rem' }}>
         <div className="container">
           <div className="about-cta-panel">
             <div>

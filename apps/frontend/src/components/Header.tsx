@@ -45,10 +45,16 @@ export function Header() {
       <div className="top-bar">
         <div className="container top-bar__inner">
           <div className="top-bar__location">
-            <span className="top-bar__addr">
+            <a
+              href={CLINIC_INFO.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="top-bar__addr"
+              title="Open in Google Maps"
+            >
               <MapPin size={14} aria-hidden="true" />
               <span>{CLINIC_INFO.fullAddress}</span>
-            </span>
+            </a>
             <span className="top-bar__divider" aria-hidden="true">
               |
             </span>
