@@ -88,7 +88,7 @@ export function Footer() {
             <div className="footer__contact-item">
               <Phone size={16} aria-hidden="true" />
               <div>
-                <strong>Clinic Telephone</strong>
+                <strong>Telephone</strong>
                 <div>
                   <a
                     href={CLINIC_INFO.phoneHref}
