@@ -117,20 +117,47 @@
 /* Page Hero Banner for Interior Pages */
 .page-hero {
   position: relative;
-  background-color: var(--color-navy);
+  background: linear-gradient(112deg, #061A30 0%, #0A2540 44%, #0B3A75 82%, #072859 100%);
   color: var(--color-white);
-  padding-top: 3.5rem;
-  padding-bottom: 3.5rem;
-  border-bottom: 3px solid var(--color-teal);
+  padding-top: 3.25rem;
+  padding-bottom: 5.5rem;
   overflow: hidden;
 }
 
+.page-hero__waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.page-hero__wave-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: clamp(44px, 6.2vw, 76px);
+  z-index: 1;
+  pointer-events: none;
+  line-height: 0;
+}
+
+.page-hero__wave-bottom svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .page-hero--with-bg {
+  background-color: var(--color-navy);
   background-size: cover;
   background-position: right center;
   background-repeat: no-repeat;
-  padding-top: 4.25rem;
-  padding-bottom: 4.25rem;
+  padding-top: 4rem;
+  padding-bottom: 5.75rem;
 }
 
 .page-hero--with-bg::before {
@@ -149,11 +176,27 @@
 
 .page-hero__inner {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
-@media (max-width: 768px) {
+.breadcrumb__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+@media (max-width: 767px) {
+  .btn {
+    white-space: normal;
+    text-align: center;
+  }
+  .page-hero {
+    padding-top: 2.25rem;
+    padding-bottom: 4.25rem;
+  }
   .page-hero--with-bg {
+    padding-top: 2.5rem;
+    padding-bottom: 4.25rem;
     background-position: 78% center;
   }
   .page-hero--with-bg::before {
@@ -163,6 +206,12 @@
       rgba(10, 37, 64, 0.84) 65%,
       rgba(10, 37, 64, 0.52) 100%
     );
+  }
+  .page-hero__subtitle {
+    font-size: var(--text-base);
+  }
+  .card {
+    padding: 1.25rem;
   }
 }
 

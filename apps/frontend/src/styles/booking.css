@@ -681,7 +681,7 @@
   }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1023px) {
   .stepper {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -699,7 +699,7 @@
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 767px) {
   .stepper,
   .select-dept-grid,
   .doctor-select-grid,
@@ -710,6 +710,12 @@
     grid-template-columns: 1fr;
   }
   .booking-panel {
-    padding: 1.25rem;
+    padding: 1.15rem;
+  }
+  .slots-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .calendar-day {
+    height: 38px;
   }
 }

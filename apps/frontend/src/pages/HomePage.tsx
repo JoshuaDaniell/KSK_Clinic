@@ -157,29 +157,6 @@ export function HomePage() {
     <>
       {/* Hero Section */}
       <section className="hero hero--animated hero--video-bg">
-        <div className="hero__video-layer" aria-hidden="true">
-          {prefersReducedMotion ? (
-            <img
-              src="/images/clinic/hero-video-poster.jpg"
-              alt=""
-              className="hero__video-element"
-            />
-          ) : (
-            <video
-              className="hero__video-element"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              poster="/images/clinic/hero-video-poster.jpg"
-            >
-              <source src="/videos/clinic-hero-loop.mp4" type="video/mp4" />
-            </video>
-          )}
-          <div className="hero__video-scrim" />
-        </div>
-
         <motion.div
           className="hero__orb hero__orb--teal"
           aria-hidden="true"

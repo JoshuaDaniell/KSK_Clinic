@@ -33,9 +33,6 @@ export function Header() {
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `nav-link${isActive ? ' is-active' : ''}`;
 
-  const topBarLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `top-bar__link${isActive ? ' is-active' : ''}`;
-
   const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
     `mobile-drawer__link${isActive ? ' is-active' : ''}`;
 
@@ -44,37 +41,66 @@ export function Header() {
   const isBlogRoute = location.pathname.startsWith('/blogs');
 
   return (
-    <>
+    <header className="site-header">
       <div className="top-bar">
         <div className="container top-bar__inner">
           <div className="top-bar__location">
-            <MapPin size={14} aria-hidden="true" />
-            <span>{CLINIC_INFO.fullAddress}</span>
-            <span aria-hidden="true" style={{ opacity: 0.45 }}>
+            <span className="top-bar__addr">
+              <MapPin size={14} aria-hidden="true" />
+              <span>{CLINIC_INFO.fullAddress}</span>
+            </span>
+            <span className="top-bar__divider" aria-hidden="true">
               |
             </span>
-            <Phone size={13} aria-hidden="true" />
-            <a
-              href={CLINIC_INFO.phoneHref}
-              style={{ color: 'inherit', fontWeight: 600 }}
-            >
-              {CLINIC_INFO.phoneDisplay}
+            <a href={CLINIC_INFO.phoneHref} className="top-bar__phone">
+              <Phone size={13} aria-hidden="true" />
+              <span>{CLINIC_INFO.phoneDisplay}</span>
             </a>
           </div>
 
-          <nav className="top-bar__links" aria-label="Clinic utility links">
-            <NavLink to="/facilities" className={topBarLinkClass}>
-              Facilities
-            </NavLink>
-            <NavLink to="/patient-information" className={topBarLinkClass}>
-              Patient Information
-            </NavLink>
-          </nav>
+          <div className="top-bar__actions">
+            <div className="header-social-links" aria-label="Official clinic social media">
+              <a
+                href={OFFICIAL_SOCIAL_CHANNELS.youtube.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="header-social-link header-social-link--yt"
+                aria-label="YouTube — Watch Healthcare Videos"
+                title="YouTube"
+              >
+                <Youtube size={15} aria-hidden="true" />
+              </a>
+              <a
+                href={OFFICIAL_SOCIAL_CHANNELS.instagram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="header-social-link header-social-link--ig"
+                aria-label="Instagram — Follow Our Clinic"
+                title="Instagram"
+              >
+                <Instagram size={15} aria-hidden="true" />
+              </a>
+              <a
+                href={OFFICIAL_SOCIAL_CHANNELS.facebook.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="header-social-link header-social-link--fb"
+                aria-label="Facebook — Watch Clinic Updates"
+                title="Facebook"
+              >
+                <Facebook size={15} aria-hidden="true" />
+              </a>
+            </div>
+
+            <Link to="/book-appointment" className="nav-cta top-bar__cta">
+              <CalendarPlus size={15} aria-hidden="true" />
+              <span>Book Appointment</span>
+            </Link>
+          </div>
         </div>
       </div>
 
-      <header className="site-header">
-        <div className="container navbar__inner">
+      <div className="container navbar__inner">
           <Link to="/" aria-label="K.S.K Orthocare Clinic Home">
             <ClinicLogo variant="light" />
           </Link>
@@ -89,6 +115,12 @@ export function Header() {
             <div className="nav-item">
               <NavLink to="/about" className={navLinkClass}>
                 About Us
+              </NavLink>
+            </div>
+
+            <div className="nav-item">
+              <NavLink to="/achievements" className={navLinkClass}>
+                Achievements
               </NavLink>
             </div>
 
@@ -167,56 +199,16 @@ export function Header() {
             </div>
           </nav>
 
-          <div className="nav-actions">
-            <div className="header-social-links" aria-label="Official clinic social media">
-              <a
-                href={OFFICIAL_SOCIAL_CHANNELS.facebook.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="header-social-link header-social-link--fb"
-                aria-label="Facebook — Watch Clinic Updates"
-                title="Facebook"
-              >
-                <Facebook size={15} aria-hidden="true" />
-              </a>
-              <a
-                href={OFFICIAL_SOCIAL_CHANNELS.instagram.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="header-social-link header-social-link--ig"
-                aria-label="Instagram — Follow Our Clinic"
-                title="Instagram"
-              >
-                <Instagram size={15} aria-hidden="true" />
-              </a>
-              <a
-                href={OFFICIAL_SOCIAL_CHANNELS.youtube.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="header-social-link header-social-link--yt"
-                aria-label="YouTube — Watch Healthcare Videos"
-                title="YouTube"
-              >
-                <Youtube size={15} aria-hidden="true" />
-              </a>
-            </div>
-
-            <Link to="/book-appointment" className="nav-cta">
-              <CalendarPlus size={15} aria-hidden="true" />
-              <span>Book Appointment</span>
-            </Link>
-
-            <button
-              type="button"
-              className="mobile-menu-btn"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-navigation"
-              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            >
-              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
+          <button
+            type="button"
+            className="mobile-menu-btn"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          >
+            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
 
         <nav
@@ -231,6 +223,9 @@ export function Header() {
               </NavLink>
               <NavLink to="/about" className={mobileLinkClass}>
                 About Us
+              </NavLink>
+              <NavLink to="/achievements" className={mobileLinkClass}>
+                Achievements
               </NavLink>
               <div className="mobile-services-group">
                 <div className="mobile-services-row">
@@ -325,6 +320,5 @@ export function Header() {
           </div>
         </nav>
       </header>
-    </>
   );
 }

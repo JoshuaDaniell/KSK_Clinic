@@ -1,20 +1,12 @@
-import {
-  ArrowRight,
-  ExternalLink,
-  Facebook,
-  Instagram,
-  MapPin,
-  Phone,
-  Youtube,
-} from 'lucide-react';
+import { ArrowRight, MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CLINIC_INFO } from '../data/clinic';
-import { OFFICIAL_SOCIAL_CHANNELS } from '../data/youtube';
 import { ClinicLogo } from './ClinicLogo';
 
 const FOOTER_QUICK_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'About Us', to: '/about' },
+  { label: 'Achievements', to: '/achievements' },
   { label: 'Medical Services', to: '/services' },
   { label: 'Doctors', to: '/doctors' },
   { label: 'Health Insights', to: '/blogs' },
@@ -92,60 +84,7 @@ export function Footer() {
         <div>
           <h3 className="footer__heading">Connect With Us</h3>
 
-          <div className="footer__social-cards">
-            <a
-              href={OFFICIAL_SOCIAL_CHANNELS.youtube.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer__social-card"
-              aria-label="YouTube — Watch Our Healthcare Videos"
-            >
-              <span className="footer__social-card-icon footer__social-card-icon--yt">
-                <Youtube size={18} aria-hidden="true" />
-              </span>
-              <span className="footer__social-card-text">
-                <strong>YouTube</strong>
-                <span>{OFFICIAL_SOCIAL_CHANNELS.youtube.ctaLabel}</span>
-              </span>
-              <ExternalLink size={13} aria-hidden="true" className="footer__social-card-ext" />
-            </a>
-
-            <a
-              href={OFFICIAL_SOCIAL_CHANNELS.instagram.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer__social-card"
-              aria-label="Instagram — Follow Our Clinic"
-            >
-              <span className="footer__social-card-icon footer__social-card-icon--ig">
-                <Instagram size={18} aria-hidden="true" />
-              </span>
-              <span className="footer__social-card-text">
-                <strong>Instagram</strong>
-                <span>{OFFICIAL_SOCIAL_CHANNELS.instagram.ctaLabel}</span>
-              </span>
-              <ExternalLink size={13} aria-hidden="true" className="footer__social-card-ext" />
-            </a>
-
-            <a
-              href={OFFICIAL_SOCIAL_CHANNELS.facebook.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer__social-card"
-              aria-label="Facebook — Watch Clinic Updates"
-            >
-              <span className="footer__social-card-icon footer__social-card-icon--fb">
-                <Facebook size={18} aria-hidden="true" />
-              </span>
-              <span className="footer__social-card-text">
-                <strong>Facebook</strong>
-                <span>{OFFICIAL_SOCIAL_CHANNELS.facebook.ctaLabel}</span>
-              </span>
-              <ExternalLink size={13} aria-hidden="true" className="footer__social-card-ext" />
-            </a>
-          </div>
-
-          <div className="footer__contact-list" style={{ marginTop: '1.1rem' }}>
+          <div className="footer__contact-list">
             <div className="footer__contact-item">
               <Phone size={16} aria-hidden="true" />
               <div>

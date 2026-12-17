@@ -2,6 +2,7 @@ import { MotionConfig } from 'framer-motion';
 import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { AboutPage } from './pages/AboutPage';
+import { AchievementsPage } from './pages/AchievementsPage';
 import { AdminPage } from './pages/AdminPage';
 import { AppointmentSuccessPage } from './pages/AppointmentSuccessPage';
 import { BlogDetailPage } from './pages/BlogDetailPage';
@@ -39,6 +40,7 @@ export function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/achievements" element={<AchievementsPage />} />
             <Route path="/departments" element={<Navigate to="/services" replace />} />
             <Route
               path="/departments/:slug"

@@ -8,6 +8,8 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -17,7 +19,8 @@ body {
   line-height: 1.65;
   color: var(--color-ink);
   background-color: var(--color-alabaster);
-  overflow-x: hidden;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 h1,
@@ -156,10 +159,25 @@ button {
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
   :root {
-    --section-py: 3.5rem;
-    --section-py-sm: 2.5rem;
+    --section-py: 4rem;
+    --section-py-sm: 2.75rem;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --section-py: 3.25rem;
+    --section-py-sm: 2.25rem;
     --container-padding: 1.125rem;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --section-py: 2.75rem;
+    --section-py-sm: 2rem;
+    --container-padding: 0.9375rem;
   }
 }
