@@ -104,7 +104,19 @@ export function ContactPage() {
                         Front-Desk Coordination
                       </p>
                       <p className="contact-detail__value">
-                        {CLINIC_INFO.receptionNotice}
+                        Call{' '}
+                        <a
+                          href={CLINIC_INFO.phoneHref}
+                          style={{
+                            color: 'var(--color-teal-hover)',
+                            fontWeight: 700,
+                          }}
+                        >
+                          +91 97914 86151
+                        </a>{' '}
+                        or visit our Avadi clinic desk for appointment guidance,
+                        diagnostic support, home visits, and ambulance
+                        coordination.
                       </p>
                     </div>
                   </div>
