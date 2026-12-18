@@ -846,7 +846,9 @@ export function HomePage() {
                 <div>
                   <p className="contact-detail__label">Opening Hours</p>
                   <p className="contact-detail__value">
-                    {CLINIC_INFO.openingHoursNotice}
+                    {CLINIC_INFO.openingHoursWeekday}
+                    <br />
+                    {CLINIC_INFO.openingHoursSunday}
                   </p>
                 </div>
               </div>

@@ -338,7 +338,9 @@ export function DoctorDetailPage() {
                 </ul>
               ) : (
                 <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-steel)', margin: 0 }}>
-                  {CLINIC_INFO.openingHoursNotice}
+                  {CLINIC_INFO.openingHoursWeekday}
+                  <br />
+                  {CLINIC_INFO.openingHoursSunday}
                 </p>
               )}
 

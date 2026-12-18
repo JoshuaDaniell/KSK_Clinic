@@ -16,6 +16,8 @@ export const CLINIC_INFO = {
     lat: 13.1182744,
     lon: 80.1015427,
   },
+  openingHoursWeekday: 'Mon – Sat: 10:00 AM – 2:00 PM, 6:00 PM – 9:00 PM',
+  openingHoursSunday: 'Sun: 10:00 AM – 2:00 PM',
   openingHoursNotice:
     'Mon – Sat: 10:00 AM – 2:00 PM, 6:00 PM – 9:00 PM | Sun: 10:00 AM – 2:00 PM',
   receptionNotice:
