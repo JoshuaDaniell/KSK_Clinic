@@ -17,7 +17,7 @@ export const CLINIC_INFO = {
     lon: 80.1015427,
   },
   openingHoursNotice:
-    'Official outpatient clinic timings are confirmed directly by calling 97914 86151 or at reception. Confirmed doctor consultation slots are shown live in our appointment booking calendar.',
+    'Mon – Sat: 10:00 AM – 2:00 PM, 6:00 PM – 9:00 PM | Sun: 10:00 AM – 2:00 PM',
   receptionNotice:
     'Call 97914 86151 or visit our Avadi clinic desk for appointment guidance, diagnostic support, home visits, and ambulance coordination.',
   verifiedDoctorNotice:
