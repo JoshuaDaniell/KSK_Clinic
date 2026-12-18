@@ -6,7 +6,18 @@ dotenv.config();
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  TRUST_PROXY_HOPS: z.coerce.number().int().nonnegative().default(0),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  CAPTCHA_VERIFY_URL: z.preprocess(
+    (value) => typeof value === 'string' && value.trim() === '' ? undefined : value,
+    z.string().url().refine((value) => new URL(value).protocol === 'https:', 'CAPTCHA_VERIFY_URL must use HTTPS').optional()
+  ),
+  CAPTCHA_SECRET: z.preprocess(
+    (value) => typeof value === 'string' && value.trim() === '' ? undefined : value,
+    z.string().trim().min(1).optional()
+  ),
+  CAPTCHA_ENABLED: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
+  PUBLIC_APPOINTMENT_RATE_LIMIT: z.coerce.number().int().positive().default(5),
   JWT_SECRET: z
     .string()
     .min(16, 'JWT_SECRET must be at least 16 characters')

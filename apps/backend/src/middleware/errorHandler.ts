@@ -22,6 +22,16 @@ export function errorHandler(
   res: Response,
   _next: NextFunction
 ): void {
+  const parserError = err as { type?: string };
+  if (parserError?.type === 'entity.too.large') {
+    res.status(413).json({ error: 'Request body is too large.' });
+    return;
+  }
+  if (parserError?.type === 'entity.parse.failed') {
+    res.status(400).json({ error: 'Request body must contain valid JSON.' });
+    return;
+  }
+
   if (err instanceof ZodError) {
     res.status(400).json({
       error: 'Validation failed. Please check the submitted fields.',

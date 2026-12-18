@@ -111,6 +111,18 @@ export interface CreateAppointmentPayload {
   consentAccepted: true;
 }
 
+export interface PublicAppointmentPayload {
+  patientName: string;
+  phoneNumber: string;
+  age: number;
+  gender: 'Male' | 'Female' | 'Other' | 'Prefer not to say';
+  email?: string;
+  reason?: string;
+  service: string;
+  appointmentDate: string;
+  timeSlot: string;
+}
+
 export interface AdminUser {
   id: number;
   email: string;
@@ -258,6 +270,13 @@ export const api = {
       receiptToken: string;
     }>('/appointments', {
       method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  submitPublicAppointment: (payload: PublicAppointmentPayload, idempotencyKey: string) =>
+    request<{ received: true; referenceId: string; message: string }>('/public/appointments', {
+      method: 'POST',
+      headers: { 'Idempotency-Key': idempotencyKey },
       body: JSON.stringify(payload),
     }),
 

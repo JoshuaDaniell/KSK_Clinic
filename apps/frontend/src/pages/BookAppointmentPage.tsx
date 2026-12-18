@@ -1,75 +1,23 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   CalendarDays,
   CheckCircle2,
-  Clock,
   Download,
   MapPin,
-  Moon,
   Phone,
   Printer,
-  Stethoscope,
-  Sun,
-  UserCheck,
-  UserPlus,
 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { BookingCalendar } from '../components/BookingCalendar';
 import { PageHero } from '../components/PageHero';
 import { CLINIC_INFO } from '../data/clinic';
-import { OFFICIAL_DOCTORS, resolveDoctorSpeciality } from '../data/doctors';
 import { type MedicalServiceItem, OFFICIAL_SERVICES } from '../data/services';
 import {
-  type ApiAvailabilityResponse,
-  type ApiDepartment,
-  type ApiDoctor,
   ApiError,
-  type ApiTimeSlot,
   type AppointmentRecord,
   api,
 } from '../lib/api';
-
-const FALLBACK_DEPARTMENTS: ApiDepartment[] = [
-  {
-    id: 1,
-    slug: 'general-physician',
-    name: 'General Medicine',
-    shortTitle: 'General Medicine',
-    category: 'Primary Care',
-    tagline: 'Adult primary & chronic care',
-    displayOrder: 1,
-  },
-  {
-    id: 2,
-    slug: 'pediatrics',
-    name: 'Pediatric Care',
-    shortTitle: 'Pediatric Care',
-    category: 'Family Care',
-    tagline: 'Child & adolescent care',
-    displayOrder: 2,
-  },
-  {
-    id: 8,
-    slug: 'orthopedics',
-    name: 'Orthopedics',
-    shortTitle: 'Orthopaedics',
-    category: 'Orthopaedic Care',
-    tagline: 'Fracture, joint & spine care',
-    displayOrder: 8,
-  },
-  {
-    id: 12,
-    slug: 'physiotherapy',
-    name: 'Physiotherapy & Rehabilitation',
-    shortTitle: 'Physiotherapy',
-    category: 'Rehabilitation',
-    tagline: 'Guided recovery & mobility therapy',
-    displayOrder: 12,
-  },
-];
-
-const SHORT_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 interface DiagnosticBookingCardItem {
   slug: 'laboratory-services' | 'ecg' | 'x-ray';
@@ -119,65 +67,11 @@ function getTodayIST(): string {
   }).format(new Date());
 }
 
-function isDoctorMatchedForService(
-  doc: ApiDoctor,
-  service: MedicalServiceItem | null
-): boolean {
-  if (!service) return true;
-  if (service.linkedDepartmentSlug && doc.departmentSlug === service.linkedDepartmentSlug) {
-    return true;
-  }
-  const medicalSlugs = new Set([
-    'general-medicine',
-    'pediatric-care',
-    'geriatric-care',
-    'home-visit-consultation',
-    'diagnostic-services',
-    'rheumatoid-arthritis',
-  ]);
-  const isMedical = medicalSlugs.has(service.slug);
-  const docName = doc.fullName.toLowerCase();
-  if (isMedical && docName.includes('fathima')) return true;
-  if (!isMedical && docName.includes('meeran')) return true;
-  return false;
-}
-
-type ScheduleRule = NonNullable<ApiDoctor['confirmedSchedule']>[number];
-
-function formatScheduleSummary(
-  schedule: ScheduleRule[] | undefined,
-  hasConfiguredSchedule?: boolean
-): string {
-  if (schedule && schedule.length > 0) {
-    const daySet = Array.from(new Set(schedule.map((s) => s.dayOfWeek))).sort((a, b) => a - b);
-    const days = daySet.map((d) => SHORT_WEEKDAYS[d]).filter(Boolean).join(', ');
-    const sessions = Array.from(new Set(schedule.map((s) => s.sessionType))).join(' & ');
-    return `${days} (${sessions})`;
-  }
-  if (hasConfiguredSchedule) {
-    return 'Online Schedule Active';
-  }
-  return 'Confirmed via Reception';
-}
-
 export function BookAppointmentPage() {
   const [searchParams] = useSearchParams();
   const initialServiceSlug = searchParams.get('service') ?? '';
-  const initialDeptSlug = searchParams.get('department') ?? '';
-  const initialDoctorIdParam = searchParams.get('doctorId');
-  const initialDoctorId = initialDoctorIdParam ? Number(initialDoctorIdParam) : null;
-
-  // Services, Departments, and Doctors from real backend API
-  const [departments, setDepartments] = useState<ApiDepartment[]>([]);
-  const [services, setServices] = useState<MedicalServiceItem[]>(OFFICIAL_SERVICES);
-  const [allDoctors, setAllDoctors] = useState<ApiDoctor[]>([]);
-  const [loadingDoctors, setLoadingDoctors] = useState(true);
-  const [doctorsError, setDoctorsError] = useState<string | null>(null);
-  const [scheduleBySlug, setScheduleBySlug] = useState<Record<string, ScheduleRule[]>>({});
-  const [blockedDatesByDoctor, setBlockedDatesByDoctor] = useState<Record<string, string[]>>({});
 
   // Patient Information fields (at the top)
-  const [visitType, setVisitType] = useState<'New Patient' | 'Previous Patient'>('New Patient');
   const [patientFullName, setPatientFullName] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
   const [age, setAge] = useState('');
@@ -187,19 +81,13 @@ export function BookAppointmentPage() {
 
   // Service, Doctor, Date & Time Slot selections
   const [selectedService, setSelectedService] = useState<MedicalServiceItem | null>(
-    () =>
-      OFFICIAL_SERVICES.find((s) => s.slug === initialServiceSlug) ??
-      OFFICIAL_SERVICES[0]
+    () => OFFICIAL_SERVICES.find((service) => service.slug === initialServiceSlug) ?? OFFICIAL_SERVICES[0] ?? null
   );
   const [selectedDiagnosticSlug, setSelectedDiagnosticSlug] = useState<
     DiagnosticBookingCardItem['slug'] | null
   >(null);
-  const [selectedDoctor, setSelectedDoctor] = useState<ApiDoctor | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>(getTodayIST());
-  const [availability, setAvailability] = useState<ApiAvailabilityResponse | null>(null);
-  const [loadingAvailability, setLoadingAvailability] = useState(false);
-  const [availabilityError, setAvailabilityError] = useState<string | null>(null);
-  const [selectedSlot, setSelectedSlot] = useState<ApiTimeSlot | null>(null);
+  const [requestedTime, setRequestedTime] = useState('');
 
   // Consent, Validation & Submission
   const [consentAccepted, setConsentAccepted] = useState(false);
@@ -208,250 +96,25 @@ export function BookAppointmentPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [confirmedBooking, setConfirmedBooking] = useState<{
     appointment: AppointmentRecord;
-    receiptToken: string;
   } | null>(null);
-
-  // Load services, departments, and verified doctors from backend API
-  useEffect(() => {
-    let active = true;
-    setLoadingDoctors(true);
-    setDoctorsError(null);
-
-    Promise.all([
-      api.getServices().catch(() => ({ services: OFFICIAL_SERVICES })),
-      api.getDepartments().catch(() => ({ departments: FALLBACK_DEPARTMENTS })),
-      api.getDoctors(),
-    ])
-      .then(([svcRes, deptRes, docRes]) => {
-        if (!active) return;
-
-        const loadedServices =
-          svcRes.services.length > 0 ? svcRes.services : OFFICIAL_SERVICES;
-        const loadedDepts =
-          deptRes.departments.length > 0 ? deptRes.departments : FALLBACK_DEPARTMENTS;
-
-        const normalizedDoctors = docRes.doctors.map((d) => {
-          const officialMatch = OFFICIAL_DOCTORS.find(
-            (o) =>
-              o.slug === d.slug ||
-              o.tnmcRegNo === d.tnmcRegNo ||
-              o.fullName.toLowerCase() === d.fullName.toLowerCase()
-          );
-          return {
-            ...d,
-            speciality: resolveDoctorSpeciality(d.speciality, officialMatch),
-          };
-        });
-
-        setServices(loadedServices);
-        setDepartments(loadedDepts);
-        setAllDoctors(normalizedDoctors);
-
-        let targetService =
-          loadedServices.find((s) => s.slug === initialServiceSlug) ?? null;
-
-        if (!targetService && initialDeptSlug) {
-          targetService =
-            loadedServices.find((s) => s.linkedDepartmentSlug === initialDeptSlug) ??
-            null;
-        }
-
-        if (!targetService && initialDoctorId) {
-          const preDoc = normalizedDoctors.find((d) => d.id === initialDoctorId);
-          if (preDoc) {
-            targetService =
-              loadedServices.find(
-                (s) => s.linkedDepartmentId === preDoc.departmentId
-              ) ?? loadedServices[0];
-          }
-        }
-
-        const chosenService = targetService ?? loadedServices[0];
-        setSelectedService(chosenService);
-
-        if (initialDoctorId) {
-          const preDoc = normalizedDoctors.find((d) => d.id === initialDoctorId) ?? null;
-          setSelectedDoctor(preDoc);
-        } else {
-          const recommended =
-            normalizedDoctors.find((d) =>
-              isDoctorMatchedForService(d, chosenService)
-            ) ??
-            normalizedDoctors[0] ??
-            null;
-          setSelectedDoctor(recommended);
-        }
-      })
-      .catch((err) => {
-        if (!active) return;
-        setAllDoctors([]);
-        setDoctorsError(
-          err instanceof Error
-            ? err.message
-            : 'Unable to load clinic doctors from the backend server.'
-        );
-      })
-      .finally(() => {
-        if (active) setLoadingDoctors(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [initialDeptSlug, initialDoctorId, initialServiceSlug]);
-
-  // Fetch doctor's configured weekly schedule (used for dropdown label + calendar weekdays)
-  useEffect(() => {
-    if (!selectedDoctor?.slug || scheduleBySlug[selectedDoctor.slug]) {
-      return;
-    }
-    let active = true;
-    const targetSlug = selectedDoctor.slug;
-
-    api
-      .getDoctorBySlug(targetSlug)
-      .then((res) => {
-        if (!active) return;
-        if (res.doctor.confirmedSchedule) {
-          setScheduleBySlug((prev) => ({
-            ...prev,
-            [targetSlug]: res.doctor.confirmedSchedule ?? [],
-          }));
-        }
-      })
-      .catch(() => {
-        // Gracefully rely on /availability check
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [scheduleBySlug, selectedDoctor?.slug]);
+  const idempotencyKey = useRef<string | null>(null);
 
   const selectedDiagnosticCard = useMemo(
     () => DIAGNOSTIC_BOOKING_CARDS.find((c) => c.slug === selectedDiagnosticSlug) ?? null,
     [selectedDiagnosticSlug]
   );
 
-  // Dynamic list of doctors relevant to the selected service
-  const relevantDoctors = useMemo(() => {
-    if (selectedDiagnosticSlug === 'x-ray') {
-      const orthoOrAll = allDoctors.filter((d) =>
-        d.fullName.toLowerCase().includes('meeran') ||
-        isDoctorMatchedForService(d, selectedService)
-      );
-      return orthoOrAll.length > 0 ? orthoOrAll : allDoctors;
-    }
-    if (!selectedService) return allDoctors;
-    const matched = allDoctors.filter((d) =>
-      isDoctorMatchedForService(d, selectedService)
-    );
-    return matched.length > 0 ? matched : allDoctors;
-  }, [allDoctors, selectedDiagnosticSlug, selectedService]);
-
-  const resolvedDepartmentId = useMemo(() => {
-    if (selectedDoctor) return selectedDoctor.departmentId;
-    if (selectedService?.linkedDepartmentId) return selectedService.linkedDepartmentId;
-    const matchedDept = departments.find(
-      (d) => d.slug === selectedService?.linkedDepartmentSlug
-    );
-    return matchedDept?.id ?? departments[0]?.id ?? 8;
-  }, [departments, selectedDoctor, selectedService]);
-
-  // Load real availability slots from backend whenever service, doctor, or date changes
-  useEffect(() => {
-    if (!selectedDate || (!allDoctors.length && doctorsError)) {
-      setAvailability(null);
-      return;
-    }
-
-    let active = true;
-    setLoadingAvailability(true);
-    setAvailabilityError(null);
-    setSelectedSlot(null);
-
-    const docKey = selectedDoctor ? String(selectedDoctor.id) : 'clinic-assign';
-
-    api
-      .getAvailability({
-        departmentId: resolvedDepartmentId,
-        doctorId: selectedDoctor ? selectedDoctor.id : null,
-        date: selectedDate,
-      })
-      .then((res) => {
-        if (!active) return;
-        setAvailability(res);
-        if (res.isBlockedDate) {
-          setBlockedDatesByDoctor((prev) => {
-            const existing = prev[docKey] ?? [];
-            if (existing.includes(selectedDate)) return prev;
-            return { ...prev, [docKey]: [...existing, selectedDate] };
-          });
-        }
-      })
-      .catch((err) => {
-        if (!active) return;
-        setAvailability(null);
-        setAvailabilityError(
-          err instanceof Error
-            ? err.message
-            : 'Unable to retrieve appointment slot availability from the server.'
-        );
-      })
-      .finally(() => {
-        if (active) setLoadingAvailability(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [allDoctors.length, doctorsError, resolvedDepartmentId, selectedDate, selectedDoctor]);
-
-  const selectedDoctorSchedule = selectedDoctor?.slug
-    ? scheduleBySlug[selectedDoctor.slug]
-    : undefined;
-
-  const availableWeekdays = useMemo(() => {
-    if (!selectedDoctorSchedule || selectedDoctorSchedule.length === 0) return null;
-    return Array.from(new Set(selectedDoctorSchedule.map((s) => s.dayOfWeek)));
-  }, [selectedDoctorSchedule]);
-
-  const activeBlockedDates = useMemo(() => {
-    const docKey = selectedDoctor ? String(selectedDoctor.id) : 'clinic-assign';
-    return blockedDatesByDoctor[docKey] ?? [];
-  }, [blockedDatesByDoctor, selectedDoctor]);
-
   const handleSelectDiagnosticCard = (slug: DiagnosticBookingCardItem['slug']) => {
     const card = DIAGNOSTIC_BOOKING_CARDS.find((c) => c.slug === slug);
     if (!card) return;
-    const baseService =
-      services.find((s) => s.slug === card.linkedServiceSlug) ?? services[0] ?? null;
+    const baseService = OFFICIAL_SERVICES.find((s) => s.slug === card.linkedServiceSlug) ?? OFFICIAL_SERVICES[0] ?? null;
 
     setSelectedDiagnosticSlug(slug);
     setSelectedService(baseService);
-    setSelectedSlot(null);
+    setRequestedTime('');
     setSubmitError(null);
     setFieldErrors((prev) => ({ ...prev, service: '', timeSlot: '' }));
 
-    if (allDoctors.length > 0) {
-      if (slug === 'x-ray') {
-        const orthoDoc =
-          allDoctors.find((d) => d.fullName.toLowerCase().includes('meeran')) ??
-          (baseService
-            ? allDoctors.find((d) => isDoctorMatchedForService(d, baseService))
-            : undefined);
-        if (orthoDoc) {
-          setSelectedDoctor(orthoDoc);
-        }
-      } else if (baseService) {
-        const matched = allDoctors.find((d) =>
-          isDoctorMatchedForService(d, baseService)
-        );
-        if (matched) {
-          setSelectedDoctor(matched);
-        }
-      }
-    }
   };
 
   const handleServiceChange = (value: string) => {
@@ -462,37 +125,11 @@ export function BookAppointmentPage() {
     }
 
     setSelectedDiagnosticSlug(null);
-    const nextService = services.find((s) => s.slug === value) ?? null;
+    const nextService = OFFICIAL_SERVICES.find((s) => s.slug === value) ?? null;
     setSelectedService(nextService);
-    setSelectedSlot(null);
+    setRequestedTime('');
     setSubmitError(null);
     setFieldErrors((prev) => ({ ...prev, service: '', timeSlot: '' }));
-
-    if (nextService && allDoctors.length > 0) {
-      const matched = allDoctors.filter((d) => isDoctorMatchedForService(d, nextService));
-      if (matched.length > 0) {
-        const stillMatches = selectedDoctor
-          ? matched.some((d) => d.id === selectedDoctor.id)
-          : false;
-        if (!stillMatches) {
-          setSelectedDoctor(matched[0]);
-        }
-      }
-    }
-  };
-
-  const handleDoctorChange = (value: string) => {
-    setSelectedSlot(null);
-    setSubmitError(null);
-    setFieldErrors((prev) => ({ ...prev, timeSlot: '' }));
-
-    if (value === 'clinic-assign') {
-      setSelectedDoctor(null);
-      return;
-    }
-    const docId = Number(value);
-    const found = allDoctors.find((d) => d.id === docId) ?? null;
-    setSelectedDoctor(found);
   };
 
   const validateAllFields = (): boolean => {
@@ -523,8 +160,8 @@ export function BookAppointmentPage() {
     if (!selectedDate) {
       errors.appointmentDate = 'Please select an appointment date.';
     }
-    if (!selectedSlot) {
-      errors.timeSlot = 'Please select an available time slot.';
+    if (!requestedTime) {
+      errors.timeSlot = 'Please choose your preferred time.';
     }
     if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       errors.email = 'Please enter a valid email address or leave blank.';
@@ -541,7 +178,7 @@ export function BookAppointmentPage() {
     e.preventDefault();
     setSubmitError(null);
 
-    if (!validateAllFields() || !selectedSlot) {
+    if (!validateAllFields() || !requestedTime) {
       setSubmitError('Please review the highlighted fields before booking your appointment.');
       return;
     }
@@ -561,47 +198,51 @@ export function BookAppointmentPage() {
           )
         : rawReason || undefined;
 
-      const response = await api.createAppointment({
-        patientFullName: patientFullName.trim(),
+      idempotencyKey.current ??= crypto.randomUUID();
+      const response = await api.submitPublicAppointment({
+        patientName: patientFullName.trim(),
+        phoneNumber: mobileNumber.trim(),
         age: Number(age),
         gender,
-        mobileNumber: mobileNumber.trim(),
         email: email.trim() || undefined,
-        departmentId: resolvedDepartmentId,
-        serviceId: selectedService && selectedService.id > 0 ? selectedService.id : null,
-        doctorId: selectedDoctor ? selectedDoctor.id : null,
+        service: selectedDiagnosticCard
+          ? `${selectedDiagnosticCard.title} (${selectedService?.title ?? 'Diagnostic Services'})`
+          : selectedService?.title ?? 'General Consultation',
         appointmentDate: selectedDate,
-        appointmentTime: selectedSlot.time,
-        reasonForVisit: combinedReason,
-        visitType,
-        consentAccepted: true,
-      });
-
-      sessionStorage.setItem(
-        `ksk_receipt_${response.appointment.referenceId}`,
-        JSON.stringify({
-          receiptToken: response.receiptToken,
-          appointment: response.appointment,
-        })
-      );
+        timeSlot: requestedTime,
+        reason: combinedReason,
+      }, idempotencyKey.current);
 
       setConfirmedBooking({
-        appointment: response.appointment,
-        receiptToken: response.receiptToken,
+        appointment: {
+          id: 0,
+          referenceId: response.referenceId,
+          status: 'Pending',
+          appointmentDate: selectedDate,
+          appointmentTime: requestedTime,
+          appointmentTimeLabel: new Date(`1970-01-01T${requestedTime}:00`).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+          sessionType: Number(requestedTime.slice(0, 2)) < 12 ? 'Morning' : 'Evening',
+          reasonForVisit: combinedReason ?? null,
+          createdAt: new Date().toISOString(),
+          patientName: patientFullName.trim(),
+          age: Number(age),
+          gender,
+          mobileNumber: mobileNumber.trim(),
+          email: email.trim() || null,
+          departmentId: 0,
+          departmentName: 'Clinic',
+          serviceId: selectedService?.id ?? null,
+          serviceTitle: selectedService?.title ?? 'General Consultation',
+          doctorId: null,
+          doctorName: 'To be assigned by the clinic',
+          doctorQualifications: null,
+        },
       });
+      idempotencyKey.current = null;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setSubmitError(err.message);
-        setSelectedSlot(null);
-        api
-          .getAvailability({
-            departmentId: resolvedDepartmentId,
-            doctorId: selectedDoctor ? selectedDoctor.id : null,
-            date: selectedDate,
-          })
-          .then((res) => setAvailability(res))
-          .catch(() => {});
       } else {
         setSubmitError(
           err instanceof Error
@@ -618,11 +259,10 @@ export function BookAppointmentPage() {
     if (!confirmedBooking) return;
     const appt = confirmedBooking.appointment;
     const lines = [
-      'K.S.K ORTHOCARE CLINIC - APPOINTMENT CONFIRMATION SLIP',
+      'K.S.K ORTHOCARE CLINIC - DEVELOPMENT TEST RECEIPT',
       '======================================================',
       `Reference ID     : ${appt.referenceId}`,
-      `Current Status   : ${appt.status}`,
-      `Visit Type       : ${appt.visitType || visitType}`,
+      'Current Status   : Development test only; appointment not confirmed',
       `Patient Name     : ${appt.patientName}`,
       `Mobile Number    : ${appt.mobileNumber}`,
       `Medical Service  : ${
@@ -649,12 +289,13 @@ export function BookAppointmentPage() {
 
   const resetForAnotherBooking = () => {
     setConfirmedBooking(null);
-    setSelectedSlot(null);
+    setRequestedTime('');
     setSelectedDiagnosticSlug(null);
     setReasonForVisit('');
     setConsentAccepted(false);
     setSubmitError(null);
     setFieldErrors({});
+    idempotencyKey.current = null;
   };
 
   // Inline booking success confirmation (no separate confirmation page redirect)
@@ -688,19 +329,15 @@ export function BookAppointmentPage() {
                         marginBottom: '0.2rem',
                       }}
                     >
-                      Your Appointment Request Has Been Received!
+                      Your Appointment Request Was Received for Testing
                     </h2>
                     <p style={{ fontSize: 'var(--text-sm)', margin: 0, color: 'var(--color-steel)' }}>
-                      Our reception desk reviews pending requests and confirms your consultation slot.
+                      This is a development test acknowledgement only. Your request has not been sent to the clinic or HMS.
                     </p>
                   </div>
                 </div>
 
-                <span
-                  className={`status-badge status-badge--${appt.status.replace(/\s+/g, '')}`}
-                >
-                  {appt.status === 'Pending' ? 'Pending Request' : appt.status}
-                </span>
+                <span className="status-badge">Development Test</span>
               </div>
 
               <div className="summary-table" style={{ marginTop: '1.25rem' }}>
@@ -714,9 +351,9 @@ export function BookAppointmentPage() {
                   </div>
                 </div>
                 <div>
-                  <div className="summary-row__label">Patient &amp; Visit Type</div>
+                  <div className="summary-row__label">Patient</div>
                   <div className="summary-row__value">
-                    {appt.patientName} • {appt.visitType || visitType}
+                    {appt.patientName}
                   </div>
                 </div>
                 <div>
@@ -788,7 +425,7 @@ export function BookAppointmentPage() {
     <>
       <PageHero
         title="Book Appointment"
-        subtitle="Select your consultation service, doctor, date, and preferred time slot."
+        subtitle="Choose a service, appointment date, and preferred time. The clinic will confirm availability."
         breadcrumbs={[{ label: 'Book Appointment' }]}
       />
 
@@ -804,27 +441,6 @@ export function BookAppointmentPage() {
               <div className="compact-booking-group__head">
                 <h2 className="compact-booking-group__title">Patient Information</h2>
                 <div className="compact-head-tools">
-                  <div className="visit-type-inline" role="group" aria-label="Patient visit type">
-                    {(['New Patient', 'Previous Patient'] as const).map((type) => {
-                      const active = visitType === type;
-                      return (
-                        <button
-                          key={type}
-                          type="button"
-                          onClick={() => setVisitType(type)}
-                          className={`visit-pill-btn${active ? ' is-selected' : ''}`}
-                          aria-pressed={active}
-                        >
-                          {type === 'New Patient' ? (
-                            <UserPlus size={14} aria-hidden="true" />
-                          ) : (
-                            <UserCheck size={14} aria-hidden="true" />
-                          )}
-                          <span>{type}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
                   <a href={CLINIC_INFO.phoneHref} className="compact-booking-helpline">
                     <Phone size={13} aria-hidden="true" />
                     <span>{CLINIC_INFO.phoneDisplay}</span>
@@ -887,13 +503,13 @@ export function BookAppointmentPage() {
                   </label>
                   <input
                     id="patient-age"
-                    type="number"
-                    min={0}
-                    max={120}
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     className={`form-input compact-input${fieldErrors.age ? ' is-invalid' : ''}`}
                     value={age}
                     onChange={(e) => {
-                      setAge(e.target.value);
+                      setAge(e.target.value.replace(/\D/g, '').slice(0, 3));
                       if (fieldErrors.age) setFieldErrors((p) => ({ ...p, age: '' }));
                     }}
                     placeholder="Years"
@@ -964,10 +580,10 @@ export function BookAppointmentPage() {
               </div>
             </div>
 
-            {/* SERVICE & DOCTOR SELECTION */}
+            {/* SERVICE SELECTION */}
             <div className="compact-booking-group">
               <div className="compact-booking-group__head">
-                <h2 className="compact-booking-group__title">Service &amp; Doctor</h2>
+                <h2 className="compact-booking-group__title">Medical Service</h2>
               </div>
 
               <div className="compact-form-grid">
@@ -986,7 +602,7 @@ export function BookAppointmentPage() {
                     onChange={(e) => handleServiceChange(e.target.value)}
                   >
                     <optgroup label="Medical Consultations">
-                      {services.map((svc) => (
+                      {OFFICIAL_SERVICES.map((svc) => (
                         <option key={svc.slug} value={svc.slug}>
                           {svc.title}
                         </option>
@@ -1009,65 +625,7 @@ export function BookAppointmentPage() {
                   )}
                 </div>
 
-                <div className="form-field">
-                  <label htmlFor="doctor-select" className="form-label">
-                    Consulting Doctor
-                  </label>
-                  <select
-                    id="doctor-select"
-                    className="form-select compact-input"
-                    disabled={loadingDoctors}
-                    value={selectedDoctor ? String(selectedDoctor.id) : 'clinic-assign'}
-                    onChange={(e) => handleDoctorChange(e.target.value)}
-                  >
-                    {relevantDoctors.map((doc) => {
-                      const availText = doc.hasConfiguredSchedule
-                        ? 'Online Slots'
-                        : 'Reception Confirmed';
-                      return (
-                        <option key={doc.id} value={String(doc.id)}>
-                          {doc.fullName} — {doc.speciality} ({availText})
-                        </option>
-                      );
-                    })}
-                    <option value="clinic-assign">
-                      Let Clinic Assign Doctor (Reception Confirmed)
-                    </option>
-                  </select>
-                </div>
               </div>
-
-              {doctorsError && (
-                <div className="alert-banner alert-banner--error" role="alert" style={{ marginTop: '0.65rem', marginBottom: 0 }}>
-                  <AlertCircle size={17} style={{ flexShrink: 0, marginTop: '2px' }} />
-                  <div>
-                    <strong>Could not load clinic doctors:</strong> {doctorsError}
-                  </div>
-                </div>
-              )}
-
-              {!doctorsError && !loadingDoctors && (
-                <div className="compact-doctor-strip">
-                  <div className="compact-doctor-strip__main">
-                    <Stethoscope size={15} style={{ color: 'var(--color-teal)', flexShrink: 0 }} />
-                    <div>
-                      <strong>
-                        {selectedDoctor ? selectedDoctor.fullName : 'Clinic-Assigned Specialist'}
-                      </strong>
-                      <span>
-                        {selectedDoctor
-                          ? ` • ${selectedDoctor.speciality}`
-                          : ` • Specialist assigned for ${selectedService?.title || 'selected service'}`}
-                      </span>
-                    </div>
-                  </div>
-                  <span className="compact-doctor-strip__avail">
-                    {selectedDoctor
-                      ? `Availability: ${formatScheduleSummary(selectedDoctorSchedule, selectedDoctor.hasConfiguredSchedule)}`
-                      : 'Availability: Reception Confirmed'}
-                  </span>
-                </div>
-              )}
 
               {/* HORIZONTAL DIAGNOSTIC SERVICE CARDS */}
               <div className="diagnostic-cards-subsection">
@@ -1138,12 +696,9 @@ export function BookAppointmentPage() {
                   <BookingCalendar
                     compact
                     selectedDate={selectedDate}
-                    availableWeekdays={availableWeekdays}
-                    blockedDates={activeBlockedDates}
-                    onSelectDate={(d) => {
-                      setSelectedDate(d);
-                      setSelectedSlot(null);
-                      setFieldErrors((p) => ({ ...p, appointmentDate: '', timeSlot: '' }));
+                    onSelectDate={(date) => {
+                      setSelectedDate(date);
+                      setFieldErrors((previous) => ({ ...previous, appointmentDate: '' }));
                     }}
                   />
                   {fieldErrors.appointmentDate && (
@@ -1155,117 +710,29 @@ export function BookAppointmentPage() {
 
                 <div className="compact-slots-area">
                   <div className="compact-slots-header">
-                    <span className="compact-slots-heading">
-                      Available Time Slots ({selectedDate})
-                    </span>
+                    <label className="compact-slots-heading" htmlFor="requested-time">
+                      Preferred time (requested, subject to clinic confirmation)
+                    </label>
                     <span className="compact-slots-tz">IST (Asia/Kolkata)</span>
                   </div>
-
-                  {fieldErrors.timeSlot && (
-                    <div
-                      className="alert-banner alert-banner--error"
-                      style={{ marginBottom: '0.65rem', padding: '0.6rem 0.85rem' }}
-                    >
-                      <AlertCircle size={15} style={{ flexShrink: 0 }} />
-                      <span>{fieldErrors.timeSlot}</span>
-                    </div>
-                  )}
-
-                  {availabilityError ? (
-                    <div className="alert-banner alert-banner--error" role="alert" style={{ marginBottom: 0 }}>
-                      <AlertCircle size={17} style={{ flexShrink: 0, marginTop: '2px' }} />
-                      <div>
-                        <strong>Slot availability error:</strong> {availabilityError}
-                      </div>
-                    </div>
-                  ) : loadingAvailability ? (
-                    <p className="compact-slots-status">
-                      Checking available consultation slots...
-                    </p>
-                  ) : availability?.isBlockedDate ? (
-                    <div className="alert-banner alert-banner--info" style={{ marginBottom: 0 }}>
-                      <AlertCircle size={17} style={{ flexShrink: 0, marginTop: '2px' }} />
-                      <span>
-                        {availability.blockedReason ||
-                          'Consultations are unavailable on this date. Please select another day.'}
-                      </span>
-                    </div>
-                  ) : !availability ||
-                    (availability.morningSlots.length === 0 &&
-                      availability.eveningSlots.length === 0) ? (
-                    <div className="alert-banner alert-banner--info" style={{ marginBottom: 0 }}>
-                      <AlertCircle size={17} style={{ flexShrink: 0, marginTop: '2px' }} />
-                      <span>
-                        {availability?.scheduleConfigured
-                          ? 'No consultation session is scheduled on this weekday. Please pick another date.'
-                          : 'No administrator-configured online slots are published for this date yet. Select another date or call reception at 97914 86151.'}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="compact-sessions-stack">
-                      {availability.morningSlots.length > 0 && (
-                        <div className="compact-session-block">
-                          <p className="compact-session-title">
-                            <Sun size={14} style={{ color: '#D97706' }} />
-                            <span>Morning Session</span>
-                          </p>
-                          <div className="slots-grid slots-grid--compact">
-                            {availability.morningSlots.map((slot) => {
-                              const isSelected = selectedSlot?.time === slot.time;
-                              return (
-                                <button
-                                  key={slot.time}
-                                  type="button"
-                                  disabled={!slot.available}
-                                  onClick={() => {
-                                    setSelectedSlot(slot);
-                                    setFieldErrors((p) => ({ ...p, timeSlot: '' }));
-                                  }}
-                                  className={`slot-btn slot-btn--compact${isSelected ? ' is-selected' : ''}`}
-                                >
-                                  <Clock size={12} aria-hidden="true" />
-                                  <span>{slot.label}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-
-                      {availability.eveningSlots.length > 0 && (
-                        <div className="compact-session-block">
-                          <p className="compact-session-title">
-                            <Moon size={14} style={{ color: '#0A2540' }} />
-                            <span>Evening Session</span>
-                          </p>
-                          <div className="slots-grid slots-grid--compact">
-                            {availability.eveningSlots.map((slot) => {
-                              const isSelected = selectedSlot?.time === slot.time;
-                              return (
-                                <button
-                                  key={slot.time}
-                                  type="button"
-                                  disabled={!slot.available}
-                                  onClick={() => {
-                                    setSelectedSlot(slot);
-                                    setFieldErrors((p) => ({ ...p, timeSlot: '' }));
-                                  }}
-                                  className={`slot-btn slot-btn--compact${isSelected ? ' is-selected' : ''}`}
-                                >
-                                  <Clock size={12} aria-hidden="true" />
-                                  <span>{slot.label}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                  <input
+                    id="requested-time"
+                    type="time"
+                    className={`form-input compact-input${fieldErrors.timeSlot ? ' is-invalid' : ''}`}
+                    value={requestedTime}
+                    onChange={(event) => {
+                      setRequestedTime(event.target.value);
+                      setFieldErrors((previous) => ({ ...previous, timeSlot: '' }));
+                    }}
+                    required
+                  />
+                  {fieldErrors.timeSlot && <span className="form-error">{fieldErrors.timeSlot}</span>}
+                  <p className="compact-slots-status">
+                    Choose the time you prefer. The clinic will confirm availability through HMS.
+                  </p>
                 </div>
               </div>
             </div>
-
             {/* CONSENT & PRIMARY SUBMIT ACTION */}
             <div className="compact-booking-footer">
               {submitError && (

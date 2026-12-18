@@ -5,9 +5,11 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { reviewsRouter } from './routes/reviews.routes.js';
+import { publicAppointmentsRouter } from './routes/publicAppointments.routes.js';
 
 export function createApp() {
   const app = express();
+  app.set('trust proxy', env.TRUST_PROXY_HOPS);
 
   app.use(helmet());
   app.use(
@@ -16,6 +18,7 @@ export function createApp() {
       credentials: false,
     })
   );
+  app.use('/api/public/appointments', publicAppointmentsRouter);
   app.use(express.json({ limit: '200kb' }));
 
   const apiLimiter = rateLimit({
