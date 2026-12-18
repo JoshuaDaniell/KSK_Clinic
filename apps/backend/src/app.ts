@@ -4,15 +4,7 @@ import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
-import { adminRouter } from './routes/admin.routes.js';
-import { appointmentsRouter } from './routes/appointments.routes.js';
-import { blogsRouter } from './routes/blogs.routes.js';
-import { galleryRouter } from './routes/gallery.routes.js';
-import { mediaRouter } from './routes/media.routes.js';
-import { publicRouter } from './routes/public.routes.js';
 import { reviewsRouter } from './routes/reviews.routes.js';
-import { servicesRouter } from './routes/services.routes.js';
-import { youtubeRouter } from './routes/youtube.routes.js';
 
 export function createApp() {
   const app = express();
@@ -36,14 +28,9 @@ export function createApp() {
 
   app.use('/api', apiLimiter);
 
-  app.use('/api', publicRouter);
-  app.use('/api/appointments', appointmentsRouter);
-  app.use('/api/admin', adminRouter);
-  app.use('/api/blogs', blogsRouter);
-  app.use('/api/gallery', galleryRouter);
-  app.use('/api/media', mediaRouter);
-  app.use('/api/services', servicesRouter);
-  app.use('/api/youtube', youtubeRouter);
+  app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok', service: 'ksk-orthocare-backend' });
+  });
   app.use('/api/reviews', reviewsRouter);
 
   app.use(notFoundHandler);

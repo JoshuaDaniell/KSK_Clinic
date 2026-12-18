@@ -186,7 +186,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       data.error ||
       data.message ||
       (res.status >= 500
-        ? `Clinic booking server is unavailable (HTTP ${res.status}). Ensure the backend server and PostgreSQL database are running.`
+        ? `Clinic booking server is unavailable (HTTP ${res.status}). Ensure the backend server is running.`
         : `Booking API returned HTTP ${res.status}.`);
     throw new ApiError(res.status, serverMessage, data.details);
   }
