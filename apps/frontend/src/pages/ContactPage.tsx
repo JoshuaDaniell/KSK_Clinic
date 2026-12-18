@@ -53,9 +53,21 @@ export function ContactPage() {
                     <div>
                       <p className="contact-detail__label">Clinic Address</p>
                       <p className="contact-detail__value">
-                        {CLINIC_INFO.addressLine1}
-                        <br />
-                        {CLINIC_INFO.addressLine2}
+                        <a
+                          href={CLINIC_INFO.mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Open in Google Maps"
+                          style={{
+                            color: 'inherit',
+                            textDecoration: 'underline',
+                            textUnderlineOffset: '3px',
+                          }}
+                        >
+                          {CLINIC_INFO.addressLine1}
+                          <br />
+                          {CLINIC_INFO.addressLine2}
+                        </a>
                       </p>
                     </div>
                   </div>
