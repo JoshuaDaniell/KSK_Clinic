@@ -81,7 +81,7 @@ export function AchievementsPage() {
           <SectionHeader
             eyebrow="Clinical Recognition & Honours"
             title="Milestones in Orthopaedic & Community Healthcare"
-            lead="Browse official awards, commendations, and certificates presented to Dr. K.S.K. Meeran Hussain, Dr. Fathima Afshan H.S, and K.S.K Orthocare Clinic. Click any photograph for full-resolution inspection."
+            lead="Official awards, commendations, and clinical certifications presented to Dr. K.S.K. Meeran Hussain, Dr. Fathima Afshan H.S, and K.S.K Orthocare Clinic. Select any card to view full details."
           />
 
           <div

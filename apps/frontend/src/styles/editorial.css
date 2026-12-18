@@ -3417,6 +3417,10 @@
 }
 
 @media (max-width: 767px) {
+  .gallery-filter-bar {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
   .about-stats-grid,
   .about-journey-grid {
     grid-template-columns: 1fr;

@@ -74,16 +74,14 @@ export function AboutPage() {
             <div>
               <SectionHeader
                 eyebrow="Who We Are"
-                title="Clear Answers, Honest Care & Comfort for Your Whole Family"
-                lead="When bone pain, a sports injury, or an everyday health concern slows you down, you deserve a doctor who listens patiently and explains every option clearly."
+                title="Trusted Orthopaedic & Family Care Under One Roof"
+                lead="Comprehensive bone, joint, spine, and primary healthcare in Avadi, Chennai — guided by TNMC-registered specialists and clear medical advice."
               />
 
               <p style={{ fontSize: 'var(--text-base)', marginBottom: '1rem' }}>
-                At <strong>K.S.K Orthocare Clinic</strong>, we focus on helping
-                patients regain pain-free movement and long-term health without
-                unnecessary confusion or rushed visits. Our care philosophy
-                prioritizes <strong>non-operative management for all bones and joints</strong>{' '}
-                first—combining accurate diagnosis, guided medication, joint
+                At <strong>K.S.K Orthocare Clinic</strong>, we prioritize{' '}
+                <strong>non-operative management for bone and joint conditions</strong>
+                —combining on-site diagnostics, targeted medication, joint
                 therapy, and structured physiotherapy before recommending surgery.
               </p>
 

@@ -88,7 +88,7 @@ export function Footer() {
             <div className="footer__contact-item">
               <Phone size={16} aria-hidden="true" />
               <div>
-                <strong>Telephone</strong>
+                <strong>Clinic Telephone</strong>
                 <div>
                   <a
                     href={CLINIC_INFO.phoneHref}
@@ -122,7 +122,20 @@ export function Footer() {
 
       <div className="footer__bottom">
         <div className="container footer__bottom-inner">
-          <span>{CLINIC_INFO.copyright}</span>
+          <div className="footer__bottom-meta">
+            <span>{CLINIC_INFO.copyright}</span>
+            <span className="footer__credit">
+              Designed and developed by{' '}
+              <a
+                href="https://www.acutixsoft.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer__credit-brand"
+              >
+                Acutix Soft LLP
+              </a>
+            </span>
+          </div>
           <div className="footer__bottom-links">
             <Link to="/facilities">Facilities</Link>
             <Link to="/patient-information">Patient Information</Link>

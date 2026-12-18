@@ -281,35 +281,6 @@ export function Header() {
               <NavLink to="/contact" className={mobileLinkClass}>
                 Contact
               </NavLink>
-              <div className="mobile-drawer__social" aria-label="Official clinic social media">
-                <a
-                  href={OFFICIAL_SOCIAL_CHANNELS.facebook.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mobile-drawer__social-link"
-                >
-                  <Facebook size={15} aria-hidden="true" />
-                  <span>Facebook</span>
-                </a>
-                <a
-                  href={OFFICIAL_SOCIAL_CHANNELS.instagram.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mobile-drawer__social-link"
-                >
-                  <Instagram size={15} aria-hidden="true" />
-                  <span>Instagram</span>
-                </a>
-                <a
-                  href={OFFICIAL_SOCIAL_CHANNELS.youtube.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mobile-drawer__social-link"
-                >
-                  <Youtube size={15} aria-hidden="true" />
-                  <span>YouTube</span>
-                </a>
-              </div>
               <div className="mobile-drawer__divider" />
               <NavLink to="/facilities" className={mobileLinkClass}>
                 Facilities
@@ -318,11 +289,6 @@ export function Header() {
                 Patient Information
               </NavLink>
             </div>
-
-            <Link to="/book-appointment" className="nav-cta mobile-drawer__cta">
-              <CalendarPlus size={15} aria-hidden="true" />
-              <span>Book Appointment</span>
-            </Link>
           </div>
         </nav>
       </header>

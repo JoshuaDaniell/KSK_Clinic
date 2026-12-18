@@ -66,7 +66,7 @@ export function ContactPage() {
                     </span>
                     <div>
                       <p className="contact-detail__label">
-                        Telephone (Click to Call)
+                        Clinic Telephone (Click to Call)
                       </p>
                       <p className="contact-detail__value">
                         <a
