@@ -292,8 +292,8 @@ export function ServicesPage() {
                       Watch Our Official Announcement Reel
                     </strong>
                     <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: '#CBD5E1', lineHeight: 1.65 }}>
-                      Preview what&apos;s coming next at K.S.K Orthocare, Avadi—laboratory testing and
-                      digital X-ray services under one roof.
+                      Discover Dr. Afshan&apos;s Diagnostics at K.S.K Orthocare, Avadi—laboratory testing
+                      and digital X-ray services under one roof.
                     </p>
                     <div className="diagnostics-promo-card__actions">
                       <a
