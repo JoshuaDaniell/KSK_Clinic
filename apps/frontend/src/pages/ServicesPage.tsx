@@ -218,6 +218,106 @@ export function ServicesPage() {
                   </div>
                 </article>
               ))}
+
+              {!searchQuery.trim() && (
+                <div className="info-card diagnostics-promo-card">
+                  <div className="diagnostics-promo-card__content">
+                    <div
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.45rem',
+                        padding: '0.3rem 0.75rem',
+                        borderRadius: '9999px',
+                        backgroundColor: 'var(--color-teal-light)',
+                        color: 'var(--color-teal-hover)',
+                        fontWeight: 700,
+                        fontSize: 'var(--text-xs)',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.06em',
+                        marginBottom: '0.75rem',
+                      }}
+                    >
+                      <span>Coming Soon &bull; Avadi, Chennai</span>
+                    </div>
+                    <h3 style={{ marginBottom: '0.5rem', color: 'var(--color-navy)', fontSize: 'var(--text-2xl)' }}>
+                      Dr. Afshan&apos;s Diagnostics
+                    </h3>
+                    <p
+                      style={{
+                        margin: '0 0 0.65rem',
+                        fontSize: 'var(--text-sm)',
+                        fontWeight: 700,
+                        color: 'var(--color-teal-hover)',
+                        letterSpacing: '0.05em',
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      Advanced &bull; Affordable &bull; Accessible
+                    </p>
+                    <p style={{ margin: '0 0 1.25rem', fontSize: 'var(--text-base)', color: 'var(--color-steel)', lineHeight: 1.7 }}>
+                      From reliable laboratory testing to digital X-ray services, Dr. Afshan&apos;s
+                      Diagnostics is opening soon at K.S.K Orthocare, Avadi—bringing better diagnostics
+                      and better care all under one roof.
+                    </p>
+
+                    <ul className="diagnostics-promo-card__list">
+                      <li>
+                        <CheckCircle2 size={16} aria-hidden="true" />
+                        <span>
+                          <strong>Laboratory Testing</strong> &mdash; Routine blood panels, arthritis
+                          markers, and clinical pathology.
+                        </span>
+                      </li>
+                      <li>
+                        <CheckCircle2 size={16} aria-hidden="true" />
+                        <span>
+                          <strong>Digital X-Ray Imaging</strong> &mdash; Fast, clear orthopaedic and
+                          musculoskeletal radiographs.
+                        </span>
+                      </li>
+                      <li>
+                        <CheckCircle2 size={16} aria-hidden="true" />
+                        <span>
+                          <strong>Under One Roof</strong> &mdash; Coordinated directly with your K.S.K
+                          Orthocare specialist visit.
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="diagnostics-promo-card__reel">
+                    <span className="diagnostics-promo-card__reel-badge">Official Preview</span>
+                    <strong style={{ color: 'var(--color-white)', fontSize: 'var(--text-lg)', lineHeight: 1.3 }}>
+                      Watch Our Official Announcement Reel
+                    </strong>
+                    <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: '#CBD5E1', lineHeight: 1.65 }}>
+                      Preview what&apos;s coming next at K.S.K Orthocare, Avadi—laboratory testing and
+                      digital X-ray services under one roof.
+                    </p>
+                    <div className="diagnostics-promo-card__actions">
+                      <a
+                        href="https://www.instagram.com/reel/DfXFgP3gaSa/?cnvx=eWxvbmdnNXA1Z3Np"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn--primary"
+                        style={{ width: '100%', justifyContent: 'center' }}
+                      >
+                        <Instagram size={15} aria-hidden="true" />
+                        <span>Watch Reel on Instagram</span>
+                        <ExternalLink size={14} aria-hidden="true" />
+                      </a>
+                      <Link
+                        to="/services/diagnostic-services"
+                        className="diagnostics-promo-card__secondary-link"
+                      >
+                        <span>Explore Current Diagnostic Services</span>
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -263,97 +363,8 @@ export function ServicesPage() {
           </div>
 
           <div
-            className="info-card"
-            style={{
-              marginTop: '1.75rem',
-              padding: '2rem 2.25rem',
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-              alignItems: 'center',
-              gap: '1.75rem',
-              background: 'linear-gradient(135deg, #F0FDFA 0%, #FFFFFF 55%, #F8FAFC 100%)',
-              border: '2px solid var(--color-teal)',
-              borderLeft: '6px solid var(--color-teal)',
-              boxShadow: 'var(--shadow-md)',
-            }}
-          >
-            <div>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  padding: '0.3rem 0.75rem',
-                  borderRadius: '9999px',
-                  backgroundColor: 'var(--color-teal-light)',
-                  color: 'var(--color-teal-hover)',
-                  fontWeight: 700,
-                  fontSize: 'var(--text-xs)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
-                  marginBottom: '0.75rem',
-                }}
-              >
-                <span>Coming Soon &bull; Avadi, Chennai</span>
-              </div>
-              <h3 style={{ marginBottom: '0.5rem', color: 'var(--color-navy)', fontSize: 'var(--text-2xl)' }}>
-                Dr. Afshan&apos;s Diagnostics
-              </h3>
-              <p
-                style={{
-                  margin: '0 0 0.65rem',
-                  fontSize: 'var(--text-sm)',
-                  fontWeight: 700,
-                  color: 'var(--color-teal-hover)',
-                  letterSpacing: '0.05em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                Advanced &bull; Affordable &bull; Accessible
-              </p>
-              <p style={{ margin: 0, fontSize: 'var(--text-base)', color: 'var(--color-steel)', lineHeight: 1.7 }}>
-                From reliable laboratory testing to digital X-ray services, Dr. Afshan&apos;s
-                Diagnostics is opening soon at K.S.K Orthocare, Avadi—bringing better diagnostics
-                and better care all under one roof.
-              </p>
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-                gap: '0.85rem',
-                padding: '1.35rem 1.5rem',
-                backgroundColor: 'var(--color-navy)',
-                color: 'var(--color-white)',
-                borderRadius: 'var(--radius-md)',
-                boxShadow: 'var(--shadow-sm)',
-              }}
-            >
-              <strong style={{ color: 'var(--color-white)', fontSize: 'var(--text-base)' }}>
-                Watch Our Official Announcement Reel
-              </strong>
-              <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: '#CBD5E1', lineHeight: 1.6 }}>
-                Preview what&apos;s coming next at K.S.K Orthocare, Avadi—laboratory testing and
-                digital X-ray services under one roof.
-              </p>
-              <a
-                href="https://www.instagram.com/reel/DfXFgP3gaSa/?cnvx=eWxvbmdnNXA1Z3Np"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn--primary"
-              >
-                <Instagram size={15} aria-hidden="true" />
-                <span>Watch Reel on Instagram</span>
-                <ExternalLink size={14} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-
-          <div
             className="contact-banner-strip"
-            style={{ marginTop: '1.5rem' }}
+            style={{ marginTop: '1.75rem' }}
           >
             <div>
               <h3 style={{ marginBottom: '0.35rem', color: 'var(--color-navy)' }}>
