@@ -193,7 +193,6 @@
   z-index: 120;
 }
 
-.nav-item--has-dropdown:hover .nav-dropdown,
 .nav-dropdown.is-open {
   opacity: 1;
   visibility: visible;

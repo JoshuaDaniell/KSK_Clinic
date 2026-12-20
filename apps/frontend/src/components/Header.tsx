@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   CalendarPlus,
@@ -20,48 +20,15 @@ import { ServiceIcon } from './ServiceIcon';
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [serviceDropdownHovered, setServiceDropdownHovered] = useState(false);
-  const [serviceDropdownPinned, setServiceDropdownPinned] = useState(false);
+  const [serviceDropdownOpen, setServiceDropdownOpen] = useState(false);
   const [mobileServicesExpanded, setMobileServicesExpanded] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
   const location = useLocation();
-
-  const serviceDropdownOpen = serviceDropdownHovered || serviceDropdownPinned;
 
   useEffect(() => {
     setMobileOpen(false);
-    setServiceDropdownHovered(false);
-    setServiceDropdownPinned(false);
+    setServiceDropdownOpen(false);
     setMobileServicesExpanded(false);
   }, [location.pathname]);
-
-  useEffect(() => {
-    if (!serviceDropdownPinned) return;
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setServiceDropdownPinned(false);
-        setServiceDropdownHovered(false);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setServiceDropdownPinned(false);
-        setServiceDropdownHovered(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [serviceDropdownPinned]);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `nav-link${isActive ? ' is-active' : ''}`;
@@ -164,20 +131,19 @@ export function Header() {
             </div>
 
             <div
-              ref={dropdownRef}
               className="nav-item nav-item--has-dropdown"
-              onMouseEnter={() => setServiceDropdownHovered(true)}
-              onMouseLeave={() => setServiceDropdownHovered(false)}
+              onMouseEnter={() => setServiceDropdownOpen(true)}
+              onMouseLeave={() => setServiceDropdownOpen(false)}
             >
-              <button
-                type="button"
-                className={`nav-link nav-dropdown-trigger${isServiceRoute ? ' is-active' : ''}`}
+              <Link
+                to="/services"
+                className={`nav-link${isServiceRoute ? ' is-active' : ''}`}
                 aria-expanded={serviceDropdownOpen}
-                onClick={() => setServiceDropdownPinned((prev) => !prev)}
+                onClick={() => setServiceDropdownOpen(false)}
               >
                 <span>Medical Services</span>
                 <ChevronDown size={14} aria-hidden="true" />
-              </button>
+              </Link>
 
               <div
                 className={`nav-dropdown${serviceDropdownOpen ? ' is-open' : ''}`}
