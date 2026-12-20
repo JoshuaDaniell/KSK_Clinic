@@ -178,6 +178,9 @@ export function AboutPage() {
               <img
                 src="/images/clinic/our-journey-growth.jpg"
                 alt="K.S.K Orthocare Clinic journey of growth from a 500 sq. ft. clinic in 2024 to a 2,000 sq. ft. world-class orthopaedic facility in 2026"
+                width={1024}
+                height={576}
+                decoding="async"
                 loading="lazy"
               />
             </div>
