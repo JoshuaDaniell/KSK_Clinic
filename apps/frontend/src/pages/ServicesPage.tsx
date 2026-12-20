@@ -275,15 +275,14 @@ export function ServicesPage() {
             className="info-card"
             style={{
               marginTop: '1.5rem',
-              display: 'flex',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
               alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '1.25rem',
+              gap: '1.5rem',
               borderLeft: '4px solid var(--color-teal)',
             }}
           >
-            <div style={{ maxWidth: '720px' }}>
+            <div>
               <div
                 style={{
                   display: 'inline-flex',
@@ -298,27 +297,60 @@ export function ServicesPage() {
                 }}
               >
                 <Instagram size={15} aria-hidden="true" />
-                <span>Clinic Video &amp; Patient Awareness</span>
+                <span>Coming Soon • Avadi, Chennai</span>
               </div>
-              <h3 style={{ marginBottom: '0.35rem', color: 'var(--color-navy)', fontSize: 'var(--text-lg)' }}>
-                Orthopaedic Guidance &amp; Clinical Care Highlights
+              <h3 style={{ marginBottom: '0.4rem', color: 'var(--color-navy)', fontSize: 'var(--text-xl)' }}>
+                Dr. Afshan&apos;s Diagnostics
               </h3>
+              <p
+                style={{
+                  margin: '0 0 0.5rem',
+                  fontSize: 'var(--text-xs)',
+                  fontWeight: 700,
+                  color: 'var(--color-teal-hover)',
+                  letterSpacing: '0.04em',
+                  textTransform: 'uppercase',
+                }}
+              >
+                Advanced &bull; Affordable &bull; Accessible
+              </p>
               <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-steel)', lineHeight: 1.65 }}>
-                Explore how K.S.K Orthocare Clinic approaches bone, joint, fracture, and
-                outpatient care—combining clear diagnosis, non-operative recovery first, and
-                timely specialist treatment when needed.
+                From reliable laboratory testing to digital X-ray services, Dr. Afshan&apos;s
+                Diagnostics is opening soon at K.S.K Orthocare, Avadi—bringing better diagnostics
+                and better care all under one roof.
               </p>
             </div>
-            <a
-              href="https://www.instagram.com/reel/DfXFgP3gaSa/?cnvx=eWxvbmdnNXA1Z3Np"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn--primary"
+
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                gap: '0.75rem',
+                padding: '1rem 1.15rem',
+                backgroundColor: 'var(--color-alabaster)',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--color-border)',
+              }}
             >
-              <Instagram size={15} aria-hidden="true" />
-              <span>Watch Reel on Instagram</span>
-              <ExternalLink size={14} aria-hidden="true" />
-            </a>
+              <strong style={{ color: 'var(--color-navy)', fontSize: 'var(--text-sm)' }}>
+                Watch Our Official Announcement Reel
+              </strong>
+              <p style={{ margin: 0, fontSize: 'var(--text-xs)', color: 'var(--color-steel)', lineHeight: 1.55 }}>
+                Preview what&apos;s coming next at K.S.K Orthocare, Avadi—laboratory testing and
+                digital X-ray services under one roof.
+              </p>
+              <a
+                href="https://www.instagram.com/reel/DfXFgP3gaSa/?cnvx=eWxvbmdnNXA1Z3Np"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn--primary"
+              >
+                <Instagram size={15} aria-hidden="true" />
+                <span>Watch Reel on Instagram</span>
+                <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            </div>
           </div>
 
           <div

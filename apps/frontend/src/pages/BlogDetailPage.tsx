@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,10 +13,10 @@ import { Link, useParams } from 'react-router-dom';
 import { PageHero } from '../components/PageHero';
 import { VerifiedNotice } from '../components/VerifiedNotice';
 import {
+  BLOG_POSTS,
   type BlogPostDetail,
   type BlogPostSummary,
 } from '../data/blogs';
-import { loadHealthInsightBySlug } from '../lib/bloggerFeed';
 
 interface TocHeading {
   id: string;
@@ -43,29 +43,22 @@ function formatDate(iso: string): string {
 
 export function BlogDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const [post, setPost] = useState<BlogPostDetail | null>(null);
-  const [related, setRelated] = useState<BlogPostSummary[]>([]);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (!slug) return;
-    let active = true;
-    setLoading(true);
+  const post: BlogPostDetail | null = useMemo(
+    () => (slug ? BLOG_POSTS.find((p) => p.slug === slug) ?? null : null),
+    [slug]
+  );
 
-    loadHealthInsightBySlug(slug)
-      .then((res) => {
-        if (!active) return;
-        setPost(res.post);
-        setRelated(res.related);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [slug]);
+  const related: BlogPostSummary[] = useMemo(() => {
+    if (!post) return [];
+    const sameCategory = BLOG_POSTS.filter(
+      (p) => p.slug !== post.slug && p.categorySlug === post.categorySlug
+    );
+    const others = BLOG_POSTS.filter(
+      (p) => p.slug !== post.slug && p.categorySlug !== post.categorySlug
+    );
+    return [...sameCategory, ...others].slice(0, 3);
+  }, [post]);
 
   useEffect(() => {
     if (!post) return;
@@ -115,26 +108,6 @@ export function BlogDetailPage() {
 
     return { blocks: parsedBlocks, toc: headings };
   }, [post]);
-
-  if (loading) {
-    return (
-      <>
-        <PageHero
-          title="Health Insights"
-          subtitle="Loading medical article..."
-          breadcrumbs={[
-            { label: 'Health Insights', to: '/blogs' },
-            { label: 'Loading' },
-          ]}
-        />
-        <section className="section section--alabaster">
-          <div className="container">
-            <p>Loading article content...</p>
-          </div>
-        </section>
-      </>
-    );
-  }
 
   if (!post) {
     return (
