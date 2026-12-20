@@ -97,7 +97,7 @@ export function BlogsPage() {
             />
           </div>
 
-          {/* Search & Match Counter */}
+          {/* Search */}
           <div className="blog-toolbar">
             <div className="blog-search-box">
               <Search size={16} className="blog-search-box__icon" aria-hidden="true" />
@@ -118,12 +118,6 @@ export function BlogsPage() {
                   <X size={14} />
                 </button>
               )}
-            </div>
-
-            <div className="blog-match-count">
-              Showing <strong>{paginatedPosts.length + (featuredPost ? 1 : 0)}</strong> of{' '}
-              <strong>{filteredPosts.length}</strong> matching{' '}
-              {filteredPosts.length === 1 ? 'article' : 'articles'}
             </div>
           </div>
 
@@ -276,15 +270,9 @@ export function BlogsPage() {
                 ))}
               </div>
 
-              {/* Pagination / Load More Bar */}
-              <div className="blog-pagination-bar">
-                <p className="blog-pagination-bar__count">
-                  Displaying <strong>{paginatedPosts.length}</strong> of{' '}
-                  <strong>{listPosts.length}</strong>{' '}
-                  {featuredPost ? 'additional ' : ''}articles
-                </p>
-
-                {hasMore && (
+              {/* Load More Bar */}
+              {hasMore && (
+                <div className="blog-pagination-bar">
                   <button
                     type="button"
                     className="btn btn--navy"
@@ -293,8 +281,8 @@ export function BlogsPage() {
                     <span>Load More Articles</span>
                     <ArrowRight size={15} aria-hidden="true" />
                   </button>
-                )}
-              </div>
+                </div>
+              )}
             </>
           )}
         </div>

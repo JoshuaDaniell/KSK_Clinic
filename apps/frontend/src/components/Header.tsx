@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowRight,
   CalendarPlus,
   ChevronDown,
   Facebook,
@@ -154,10 +153,6 @@ export function Header() {
                   <span className="nav-dropdown__title">
                     Medical Services ({OFFICIAL_SERVICES.length})
                   </span>
-                  <Link to="/services" className="nav-dropdown__all">
-                    <span>View All Services</span>
-                    <ArrowRight size={13} aria-hidden="true" />
-                  </Link>
                 </div>
 
                 <div className="nav-dropdown__grid">
