@@ -238,7 +238,7 @@ export function ServicesPage() {
                         marginBottom: '0.75rem',
                       }}
                     >
-                      <span>Coming Soon &bull; Avadi, Chennai</span>
+                      <span>Avadi, Chennai</span>
                     </div>
                     <h3 style={{ marginBottom: '0.5rem', color: 'var(--color-navy)', fontSize: 'var(--text-2xl)' }}>
                       Dr. Afshan&apos;s Diagnostics
@@ -257,7 +257,7 @@ export function ServicesPage() {
                     </p>
                     <p style={{ margin: '0 0 1.25rem', fontSize: 'var(--text-base)', color: 'var(--color-steel)', lineHeight: 1.7 }}>
                       From reliable laboratory testing to digital X-ray services, Dr. Afshan&apos;s
-                      Diagnostics is opening soon at K.S.K Orthocare, Avadi—bringing better diagnostics
+                      Diagnostics is at K.S.K Orthocare, Avadi—bringing better diagnostics
                       and better care all under one roof.
                     </p>
 
