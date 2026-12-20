@@ -453,15 +453,6 @@ export function HomePage() {
                     <span>Learn More</span>
                     <ArrowRight size={14} aria-hidden="true" />
                   </Link>
-                  <Link
-                    to={`/book-appointment?service=${encodeURIComponent(
-                      service.slug
-                    )}`}
-                    className="btn btn--primary medical-service-card__btn"
-                  >
-                    <CalendarPlus size={14} aria-hidden="true" />
-                    <span>Book Appointment</span>
-                  </Link>
                 </div>
               </article>
             ))}
