@@ -294,7 +294,6 @@ export function ServicesPage() {
                   marginBottom: '0.75rem',
                 }}
               >
-                <Instagram size={14} aria-hidden="true" />
                 <span>Coming Soon &bull; Avadi, Chennai</span>
               </div>
               <h3 style={{ marginBottom: '0.5rem', color: 'var(--color-navy)', fontSize: 'var(--text-2xl)' }}>
