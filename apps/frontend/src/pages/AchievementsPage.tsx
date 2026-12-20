@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Award,
@@ -18,19 +18,10 @@ import { SectionHeader } from '../components/SectionHeader';
 import { CLINIC_ACHIEVEMENTS } from '../data/achievements';
 
 export function AchievementsPage() {
-  const [selectedCategory, setSelectedCategory] = useState<string>('All Honours');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [zoomed, setZoomed] = useState(false);
 
-  const categories = useMemo(() => {
-    const unique = Array.from(new Set(CLINIC_ACHIEVEMENTS.map((item) => item.category)));
-    return ['All Honours', ...unique];
-  }, []);
-
-  const visibleItems = useMemo(() => {
-    if (selectedCategory === 'All Honours') return CLINIC_ACHIEVEMENTS;
-    return CLINIC_ACHIEVEMENTS.filter((item) => item.category === selectedCategory);
-  }, [selectedCategory]);
+  const visibleItems = CLINIC_ACHIEVEMENTS;
 
   const activeLightboxItem =
     lightboxIndex !== null && visibleItems[lightboxIndex]
@@ -83,28 +74,6 @@ export function AchievementsPage() {
             title="Milestones in Orthopaedic & Community Healthcare"
             lead="Official awards, commendations, and clinical certifications presented to Dr. K.S.K. Meeran Hussain, Dr. Fathima Afshan H.S, and K.S.K Orthocare Clinic. Select any card to view full details."
           />
-
-          <div
-            className="gallery-filter-bar"
-            role="tablist"
-            aria-label="Filter achievements by category"
-          >
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={selectedCategory === cat}
-                onClick={() => {
-                  setSelectedCategory(cat);
-                  setLightboxIndex(null);
-                }}
-                className={`gallery-filter-btn${selectedCategory === cat ? ' is-active' : ''}`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
 
           <div
             className={`achievements-grid${visibleItems.length === 2 ? ' achievements-grid--two' : ''}`}
@@ -175,7 +144,7 @@ export function AchievementsPage() {
             })}
           </div>
 
-          <div className="info-card" style={{ marginTop: '2.5rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1.25rem' }}>
+          <div className="info-card" style={{ marginTop: '1.75rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1.25rem' }}>
             <div>
               <h3 style={{ marginBottom: '0.3rem', color: 'var(--color-navy)' }}>
                 Need an Orthopaedic or Medical Consultation?

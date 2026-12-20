@@ -104,7 +104,7 @@ export function PatientInfoPage() {
             ))}
           </div>
 
-          <div style={{ marginTop: '2.25rem', display: 'flex', gap: '0.875rem', flexWrap: 'wrap' }}>
+          <div style={{ marginTop: '1.5rem', display: 'flex', gap: '0.875rem', flexWrap: 'wrap' }}>
             <Link to="/services" className="btn btn--navy">
               Explore Medical Services
             </Link>

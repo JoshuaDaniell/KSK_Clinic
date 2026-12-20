@@ -442,8 +442,8 @@
 }
 
 .footer__main {
-  padding-top: 4rem;
-  padding-bottom: 3rem;
+  padding-top: 2.75rem;
+  padding-bottom: 2rem;
   display: grid;
   grid-template-columns: 1.35fr 1fr 1.25fr 1.1fr;
   gap: 2.5rem;
@@ -657,9 +657,9 @@
   }
   .footer__main {
     grid-template-columns: 1fr;
-    gap: 2rem;
-    padding-top: 3rem;
-    padding-bottom: 2.25rem;
+    gap: 1.75rem;
+    padding-top: 2rem;
+    padding-bottom: 1.5rem;
   }
 }
 

@@ -271,7 +271,7 @@ export function ServicesPage() {
 
           <div
             className="contact-banner-strip"
-            style={{ marginTop: '2.5rem' }}
+            style={{ marginTop: '1.75rem' }}
           >
             <div>
               <h3 style={{ marginBottom: '0.35rem', color: 'var(--color-navy)' }}>

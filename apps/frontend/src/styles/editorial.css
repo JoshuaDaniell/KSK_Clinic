@@ -485,7 +485,7 @@
 .article-layout {
   display: grid;
   grid-template-columns: 1.65fr 0.75fr;
-  gap: 2.5rem;
+  gap: 2rem;
   align-items: start;
 }
 
@@ -709,7 +709,7 @@
 .intro-split-grid {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
-  gap: 2.5rem;
+  gap: 1.75rem;
   align-items: center;
 }
 
@@ -3393,8 +3393,9 @@
 .about-growth-showcase__media img {
   display: block;
   width: 100%;
+  max-width: 100%;
   height: auto;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .about-growth-showcase__desc {
@@ -3409,7 +3410,7 @@
 @media (max-width: 1023px) {
   .about-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-bottom: 2.5rem;
+    margin-bottom: 1.75rem;
   }
   .about-journey-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -253,7 +253,7 @@ export function AboutPage() {
             align="center"
           />
 
-          <div className="feedback-grid" style={{ marginBottom: '2.75rem' }}>
+          <div className="feedback-grid" style={{ marginBottom: '1.75rem' }}>
             <article className="card">
               <span className="dept-card__icon" style={{ marginBottom: '1rem' }}>
                 <Target size={20} aria-hidden="true" />
@@ -324,7 +324,7 @@ export function AboutPage() {
       </section>
 
       {/* Friendly Bottom Call to Action */}
-      <section className="section section--white" style={{ paddingTop: '2.5rem', paddingBottom: '3.5rem' }}>
+      <section className="section section--white" style={{ paddingTop: '1.75rem', paddingBottom: '2.5rem' }}>
         <div className="container">
           <div className="about-cta-panel">
             <div>

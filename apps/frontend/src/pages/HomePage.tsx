@@ -467,7 +467,7 @@ export function HomePage() {
             ))}
           </div>
 
-          <div style={{ textAlign: 'center', marginTop: '2.25rem' }}>
+          <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
             <Link to="/services" className="btn btn--navy">
               <span>View All Services</span>
               <ArrowRight size={16} aria-hidden="true" />
@@ -622,7 +622,7 @@ export function HomePage() {
             }
           />
 
-          <div className="diagnostic-highlights-grid" style={{ marginBottom: '2.25rem' }}>
+          <div className="diagnostic-highlights-grid" style={{ marginBottom: '1.5rem' }}>
             {DIAGNOSTIC_HIGHLIGHTS.map((item) => (
               <article key={item.id} className="info-card">
                 <div
@@ -646,7 +646,7 @@ export function HomePage() {
             ))}
           </div>
 
-          <div className="facilities-grid">
+          <div className="facilities-grid facilities-grid--three">
             {CLINIC_FACILITIES.slice(0, 3).map((facility) => (
               <article key={facility.id} className="facility-card">
                 <div className="facility-card__media">

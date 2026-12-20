@@ -94,7 +94,7 @@ export function FacilitiesPage() {
             </article>
           </div>
 
-          <div style={{ marginTop: '2.25rem' }}>
+          <div style={{ marginTop: '1.5rem' }}>
             <Link to="/gallery" className="btn btn--primary">
               View Clinic Photo Gallery
             </Link>

@@ -1,10 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
   Calendar,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   Search,
   Sparkles,
@@ -16,14 +14,12 @@ import { PageHero } from '../components/PageHero';
 import { SectionHeader } from '../components/SectionHeader';
 import { VerifiedNotice } from '../components/VerifiedNotice';
 import {
-  type BlogCategory,
   type BlogPostDetail,
   type BlogPostSummary,
   BLOGGER_BLOG_URL,
   BLOG_CATEGORIES,
   BLOG_POSTS,
 } from '../data/blogs';
-import { loadHealthInsights } from '../lib/bloggerFeed';
 
 const PAGE_SIZE = 9;
 
@@ -38,52 +34,19 @@ function formatPublishedDate(iso: string): string {
 }
 
 export function BlogsPage() {
-  const [categories, setCategories] = useState<BlogCategory[]>(BLOG_CATEGORIES);
-  const [posts, setPosts] = useState<Array<BlogPostSummary | BlogPostDetail>>(BLOG_POSTS);
-  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const posts: Array<BlogPostSummary | BlogPostDetail> = BLOG_POSTS;
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
-  const [loading, setLoading] = useState(true);
 
-  const catScrollRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    loadHealthInsights()
-      .then(({ categories: loadedCats, posts: loadedPosts }) => {
-        if (!active) return;
-        if (loadedCats.length > 0) setCategories(loadedCats);
-        if (loadedPosts.length > 0) setPosts(loadedPosts);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Reset pagination whenever filters change
+  // Reset pagination whenever search changes
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [activeCategory, searchQuery]);
-
-  const scrollCategories = (direction: 'left' | 'right') => {
-    const el = catScrollRef.current;
-    if (!el) return;
-    el.scrollBy({
-      left: direction === 'left' ? -280 : 280,
-      behavior: 'smooth',
-    });
-  };
+  }, [searchQuery]);
 
   const filteredPosts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    if (!q) return posts;
     return posts.filter((post) => {
-      const matchesCat = activeCategory === 'all' || post.categorySlug === activeCategory;
-      if (!matchesCat) return false;
-      if (!q) return true;
-
       const keywordMatch = post.keywords?.some((kw) => kw.toLowerCase().includes(q)) ?? false;
       const contentMatch =
         'content' in post && typeof post.content === 'string'
@@ -98,12 +61,12 @@ export function BlogsPage() {
         contentMatch
       );
     });
-  }, [posts, activeCategory, searchQuery]);
+  }, [posts, searchQuery]);
 
   const featuredPost = useMemo(() => {
-    if (activeCategory !== 'all' || searchQuery.trim()) return null;
+    if (searchQuery.trim()) return null;
     return posts.find((p) => p.isFeatured) ?? posts[0] ?? null;
-  }, [posts, activeCategory, searchQuery]);
+  }, [posts, searchQuery]);
 
   const listPosts = useMemo(() => {
     if (!featuredPost) return filteredPosts;
@@ -116,10 +79,6 @@ export function BlogsPage() {
   );
 
   const hasMore = visibleCount < listPosts.length;
-  const activeCategoryName =
-    activeCategory === 'all'
-      ? 'All Medical Topics'
-      : categories.find((c) => c.slug === activeCategory)?.name ?? 'Articles';
 
   return (
     <>
@@ -166,57 +125,6 @@ export function BlogsPage() {
               <strong>{filteredPosts.length}</strong> matching{' '}
               {filteredPosts.length === 1 ? 'article' : 'articles'}
             </div>
-          </div>
-
-          {/* Horizontal Single-Row Editorial Category Navigation */}
-          <div className="blog-cat-bar-shell" aria-label="Health Insights category navigation">
-            <button
-              type="button"
-              className="blog-cat-scroll-btn"
-              onClick={() => scrollCategories('left')}
-              aria-label="Scroll categories left"
-            >
-              <ChevronLeft size={16} />
-            </button>
-
-            <div
-              ref={catScrollRef}
-              className="blog-cat-nav"
-              role="tablist"
-              aria-label="Filter articles by medical category"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeCategory === 'all'}
-                className={`blog-cat-tab${activeCategory === 'all' ? ' is-active' : ''}`}
-                onClick={() => setActiveCategory('all')}
-              >
-                All Topics ({posts.length})
-              </button>
-
-              {categories.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeCategory === cat.slug}
-                  className={`blog-cat-tab${activeCategory === cat.slug ? ' is-active' : ''}`}
-                  onClick={() => setActiveCategory(cat.slug)}
-                >
-                  {cat.name}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              className="blog-cat-scroll-btn"
-              onClick={() => scrollCategories('right')}
-              aria-label="Scroll categories right"
-            >
-              <ChevronRight size={16} />
-            </button>
           </div>
 
           {/* Featured Health Article Section */}
@@ -270,18 +178,16 @@ export function BlogsPage() {
 
           {/* Articles Header */}
           <SectionHeader
-            eyebrow={activeCategory === 'all' ? 'Medical Knowledge Library' : activeCategoryName}
+            eyebrow="Medical Knowledge Library"
             title={
-              activeCategory === 'all' && !searchQuery.trim()
+              !searchQuery.trim()
                 ? 'Latest Health Insights'
-                : `${activeCategoryName}`
+                : 'Matching Health Articles'
             }
           />
 
           {/* 3-Column Editorial Article Grid */}
-          {loading && posts.length === 0 ? (
-            <p>Loading medical articles...</p>
-          ) : paginatedPosts.length === 0 && !featuredPost ? (
+          {paginatedPosts.length === 0 && !featuredPost ? (
             <div className="card" style={{ padding: '2.5rem', textAlign: 'center' }}>
               <h3 style={{ fontSize: 'var(--text-xl)', marginBottom: '0.5rem' }}>
                 No matching health articles found
@@ -293,14 +199,13 @@ export function BlogsPage() {
                   margin: '0 auto 1.25rem',
                 }}
               >
-                No articles matched "{searchQuery}" in {activeCategoryName}. Try another
+                No articles matched "{searchQuery}". Try another
                 medical keyword or browse all topics.
               </p>
               <button
                 type="button"
                 className="btn btn--primary"
                 onClick={() => {
-                  setActiveCategory('all');
                   setSearchQuery('');
                 }}
               >
@@ -405,12 +310,12 @@ export function BlogsPage() {
           />
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.625rem' }}>
-            {categories.map((cat) => (
+            {BLOG_CATEGORIES.map((cat) => (
               <button
                 key={`topic-${cat.id}`}
                 type="button"
                 onClick={() => {
-                  setActiveCategory(cat.slug);
+                  setSearchQuery(cat.name);
                   window.scrollTo({ top: 240, behavior: 'smooth' });
                 }}
                 className="service-dept-chip"
