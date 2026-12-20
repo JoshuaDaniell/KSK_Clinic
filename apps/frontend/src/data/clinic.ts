@@ -108,6 +108,16 @@ export const DIAGNOSTIC_HIGHLIGHTS: DiagnosticHighlight[] = [
     name: 'Bone Density Scan',
     summary: 'Bone mineral density assessment support for osteopenia and osteoporosis risk screening.',
   },
+  {
+    id: 'physiotherapy',
+    name: 'Physiotherapy',
+    summary: 'Guided musculoskeletal rehabilitation, post-fracture mobilization, and strength recovery programs.',
+  },
+  {
+    id: 'diagnostic-labs',
+    name: 'Diagnostic Labs',
+    summary: 'Reliable outpatient diagnostic laboratory testing for timely clinical correlation and follow-up.',
+  },
 ];
 
 export interface FacilityItem {

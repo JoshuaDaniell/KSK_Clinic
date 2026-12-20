@@ -215,15 +215,6 @@ export function ServicesPage() {
                       <span>Learn More</span>
                       <ArrowRight size={14} aria-hidden="true" />
                     </Link>
-                    <Link
-                      to={`/book-appointment?service=${encodeURIComponent(
-                        service.slug
-                      )}`}
-                      className="btn btn--primary medical-service-card__btn"
-                    >
-                      <CalendarPlus size={14} aria-hidden="true" />
-                      <span>Book Appointment</span>
-                    </Link>
                   </div>
                 </article>
               ))}
@@ -274,12 +265,16 @@ export function ServicesPage() {
           <div
             className="info-card"
             style={{
-              marginTop: '1.5rem',
+              marginTop: '1.75rem',
+              padding: '2rem 2.25rem',
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
               alignItems: 'center',
-              gap: '1.5rem',
-              borderLeft: '4px solid var(--color-teal)',
+              gap: '1.75rem',
+              background: 'linear-gradient(135deg, #F0FDFA 0%, #FFFFFF 55%, #F8FAFC 100%)',
+              border: '2px solid var(--color-teal)',
+              borderLeft: '6px solid var(--color-teal)',
+              boxShadow: 'var(--shadow-md)',
             }}
           >
             <div>
@@ -288,33 +283,36 @@ export function ServicesPage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.45rem',
-                  color: 'var(--color-teal)',
+                  padding: '0.3rem 0.75rem',
+                  borderRadius: '9999px',
+                  backgroundColor: 'var(--color-teal-light)',
+                  color: 'var(--color-teal-hover)',
                   fontWeight: 700,
                   fontSize: 'var(--text-xs)',
                   textTransform: 'uppercase',
                   letterSpacing: '0.06em',
-                  marginBottom: '0.4rem',
+                  marginBottom: '0.75rem',
                 }}
               >
-                <Instagram size={15} aria-hidden="true" />
-                <span>Coming Soon • Avadi, Chennai</span>
+                <Instagram size={14} aria-hidden="true" />
+                <span>Coming Soon &bull; Avadi, Chennai</span>
               </div>
-              <h3 style={{ marginBottom: '0.4rem', color: 'var(--color-navy)', fontSize: 'var(--text-xl)' }}>
+              <h3 style={{ marginBottom: '0.5rem', color: 'var(--color-navy)', fontSize: 'var(--text-2xl)' }}>
                 Dr. Afshan&apos;s Diagnostics
               </h3>
               <p
                 style={{
-                  margin: '0 0 0.5rem',
-                  fontSize: 'var(--text-xs)',
+                  margin: '0 0 0.65rem',
+                  fontSize: 'var(--text-sm)',
                   fontWeight: 700,
                   color: 'var(--color-teal-hover)',
-                  letterSpacing: '0.04em',
+                  letterSpacing: '0.05em',
                   textTransform: 'uppercase',
                 }}
               >
                 Advanced &bull; Affordable &bull; Accessible
               </p>
-              <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-steel)', lineHeight: 1.65 }}>
+              <p style={{ margin: 0, fontSize: 'var(--text-base)', color: 'var(--color-steel)', lineHeight: 1.7 }}>
                 From reliable laboratory testing to digital X-ray services, Dr. Afshan&apos;s
                 Diagnostics is opening soon at K.S.K Orthocare, Avadi—bringing better diagnostics
                 and better care all under one roof.
@@ -326,17 +324,18 @@ export function ServicesPage() {
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'flex-start',
-                gap: '0.75rem',
-                padding: '1rem 1.15rem',
-                backgroundColor: 'var(--color-alabaster)',
+                gap: '0.85rem',
+                padding: '1.35rem 1.5rem',
+                backgroundColor: 'var(--color-navy)',
+                color: 'var(--color-white)',
                 borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--color-border)',
+                boxShadow: 'var(--shadow-sm)',
               }}
             >
-              <strong style={{ color: 'var(--color-navy)', fontSize: 'var(--text-sm)' }}>
+              <strong style={{ color: 'var(--color-white)', fontSize: 'var(--text-base)' }}>
                 Watch Our Official Announcement Reel
               </strong>
-              <p style={{ margin: 0, fontSize: 'var(--text-xs)', color: 'var(--color-steel)', lineHeight: 1.55 }}>
+              <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: '#CBD5E1', lineHeight: 1.6 }}>
                 Preview what&apos;s coming next at K.S.K Orthocare, Avadi—laboratory testing and
                 digital X-ray services under one roof.
               </p>
