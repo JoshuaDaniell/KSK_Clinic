@@ -601,9 +601,6 @@
   .mobile-menu-btn {
     display: inline-flex;
   }
-  .top-bar__actions .header-social-links {
-    display: none;
-  }
   .top-bar__inner {
     flex-wrap: wrap;
     gap: 0.4rem 0.75rem;
@@ -627,7 +624,7 @@
     display: flex;
     width: 100%;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
     padding-top: 0.3rem;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
