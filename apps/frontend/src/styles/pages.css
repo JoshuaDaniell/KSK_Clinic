@@ -6,14 +6,14 @@
 .hero {
   background-color: var(--color-white);
   border-bottom: 1px solid var(--color-border);
-  padding-top: 4rem;
-  padding-bottom: 4.5rem;
+  padding-top: 2.5rem;
+  padding-bottom: 2.75rem;
 }
 
 .hero__grid {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
-  gap: 3.5rem;
+  gap: 2.25rem;
   align-items: center;
 }
 
@@ -97,7 +97,7 @@
 
 .hero__caption-card {
   position: relative;
-  margin-top: -2.25rem;
+  margin-top: 0.75rem;
   margin-left: 1.5rem;
   margin-right: 1.5rem;
   background-color: var(--color-navy);
@@ -170,7 +170,7 @@
 .split-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 3.5rem;
+  gap: 2.25rem;
   align-items: center;
 }
 
@@ -870,7 +870,7 @@
     padding-top: 1.5rem;
   }
   .hero__caption-card {
-    margin-top: -1.5rem;
+    margin-top: 0.75rem;
     margin-left: 0.75rem;
     margin-right: 0.75rem;
     padding: 0.95rem 1.05rem;

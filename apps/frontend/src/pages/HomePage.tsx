@@ -601,6 +601,9 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* 5. Verified Google Patient Reviews */}
+      <GoogleReviewsSection />
+
       {/* 6. YouTube Video Showcase */}
       <YouTubeShowcaseSection />
 
@@ -755,9 +758,6 @@ export function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* 10. Verified Google Patient Reviews */}
-      <GoogleReviewsSection />
 
       {/* 11. Contact and Location */}
       <section className="section section--white">

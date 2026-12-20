@@ -122,8 +122,9 @@
   font-size: 1.0625rem;
   font-weight: 700;
   color: var(--color-white);
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
   line-height: 1.15;
+  text-transform: uppercase;
 }
 
 .brand-wordmark__subtitle {

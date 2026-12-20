@@ -33,8 +33,8 @@
   /* Spacing & Layout */
   --container-max: 1240px;
   --container-padding: 1.5rem;
-  --section-py: 5rem;
-  --section-py-sm: 3.5rem;
+  --section-py: 3rem;
+  --section-py-sm: 2.25rem;
 
   /* Radii (crisp architectural clinical corners) */
   --radius-sm: 4px;

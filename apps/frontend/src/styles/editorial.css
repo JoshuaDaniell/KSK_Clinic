@@ -87,7 +87,7 @@
     max-width: 1400px;
     padding-inline: clamp(1rem, 2.5vw, 2rem);
     grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
-    gap: 3.5rem;
+    gap: 2.5rem;
     align-items: start;
   }
 
@@ -3230,7 +3230,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.15rem;
-  margin-bottom: 3.25rem;
+  margin-bottom: 2rem;
 }
 
 .about-stat-card {

@@ -16,14 +16,13 @@ import { Link } from 'react-router-dom';
 import { PageHero } from '../components/PageHero';
 import { SectionHeader } from '../components/SectionHeader';
 import { CLINIC_INFO, WHY_CHOOSE_PILLARS } from '../data/clinic';
-import { OFFICIAL_DOCTORS } from '../data/doctors';
 import { GOOGLE_REVIEWS_CONFIG } from '../data/googleReviews';
 
 export function AboutPage() {
   return (
     <>
       <PageHero
-        title="About K.S.K Orthocare Clinic"
+        title="About K.S.K ORTHOCARE CLINIC"
         subtitle="Trusted bone, joint & family healthcare in Avadi, Chennai — built around clear medical advice, non-operative recovery first, and personal care under one roof."
         breadcrumbs={[{ label: 'About Us' }]}
         waveColor="#FFFFFF"
@@ -245,95 +244,8 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* Meet Our Qualified Specialists */}
-      <section className="section section--alabaster">
-        <div className="container">
-          <SectionHeader
-            eyebrow="Our Medical Team"
-            title="Qualified Specialists You Can Trust"
-            lead="Experienced, TNMC-registered doctors caring for your bones, joints, and everyday family health."
-            action={
-              <Link to="/doctors" className="btn btn--outline">
-                <span>View Full Doctor Profiles</span>
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            }
-          />
-
-          <div className="official-doctors-grid">
-            {OFFICIAL_DOCTORS.map((doc) => (
-              <article key={doc.slug} className="doctor-profile-card">
-                <div className="doctor-profile-card__media">
-                  {doc.profileImageUrl && (
-                    <img
-                      src={doc.profileImageUrl}
-                      alt={doc.fullName}
-                      className={
-                        doc.slug === 'dr-fathima-afshan-hs'
-                          ? 'doctor-portrait--fathima'
-                          : 'doctor-portrait--meeran'
-                      }
-                      loading="lazy"
-                    />
-                  )}
-                </div>
-
-                <div className="doctor-profile-card__content">
-                  <div>
-                    <div className="doctor-profile-card__top">
-                      <span className="doctor-profile-card__designation">
-                        {doc.designation}
-                      </span>
-                      <span className="doctor-profile-card__reg">
-                        TNMC Reg: {doc.tnmcRegNo}
-                      </span>
-                    </div>
-                    <h3 className="doctor-profile-card__name">{doc.fullName}</h3>
-
-                    <div className="doctor-profile-card__meta-list">
-                      <div className="doctor-profile-card__meta-item">
-                        <Award size={16} aria-hidden="true" />
-                        <span>{doc.qualifications}</span>
-                      </div>
-                      <div className="doctor-profile-card__meta-item">
-                        <Stethoscope size={16} aria-hidden="true" />
-                        <span>{doc.speciality}</span>
-                      </div>
-                      {doc.fellowship && (
-                        <div className="doctor-profile-card__meta-item">
-                          <CheckCircle2 size={16} aria-hidden="true" />
-                          <span>{doc.fellowship}</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="doctor-profile-card__actions">
-                    <Link
-                      to={`/doctors/${doc.slug}`}
-                      className="btn btn--outline"
-                      style={{ padding: '0.5rem 0.9rem', fontSize: 'var(--text-xs)' }}
-                    >
-                      <span>View Profile</span>
-                    </Link>
-                    <Link
-                      to={`/book-appointment?doctor=${doc.slug}`}
-                      className="btn btn--primary"
-                      style={{ padding: '0.5rem 0.9rem', fontSize: 'var(--text-xs)' }}
-                    >
-                      <CalendarPlus size={14} aria-hidden="true" />
-                      <span>Book Consultation</span>
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Mission, Values & Why Families Choose Us */}
-      <section className="section section--white">
+      <section className="section section--alabaster">
         <div className="container">
           <SectionHeader
             eyebrow="Our Clinical Values"
@@ -412,7 +324,7 @@ export function AboutPage() {
       </section>
 
       {/* Friendly Bottom Call to Action */}
-      <section className="section section--alabaster" style={{ paddingTop: '2.5rem', paddingBottom: '3.5rem' }}>
+      <section className="section section--white" style={{ paddingTop: '2.5rem', paddingBottom: '3.5rem' }}>
         <div className="container">
           <div className="about-cta-panel">
             <div>

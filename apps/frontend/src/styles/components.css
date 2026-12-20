@@ -63,7 +63,7 @@
 /* Section Headers */
 .section-header {
   max-width: 720px;
-  margin-bottom: 2.75rem;
+  margin-bottom: 1.75rem;
 }
 
 .section-header--center {
@@ -119,8 +119,8 @@
   position: relative;
   background: linear-gradient(112deg, #061A30 0%, #0A2540 44%, #0B3A75 82%, #072859 100%);
   color: var(--color-white);
-  padding-top: 3.25rem;
-  padding-bottom: 5.5rem;
+  padding-top: 2.25rem;
+  padding-bottom: 4rem;
   overflow: hidden;
 }
 
@@ -156,8 +156,8 @@
   background-size: cover;
   background-position: right center;
   background-repeat: no-repeat;
-  padding-top: 4rem;
-  padding-bottom: 5.75rem;
+  padding-top: 2.5rem;
+  padding-bottom: 4.25rem;
 }
 
 .page-hero--with-bg::before {
@@ -191,12 +191,12 @@
     text-align: center;
   }
   .page-hero {
-    padding-top: 2.25rem;
-    padding-bottom: 4.25rem;
+    padding-top: 1.75rem;
+    padding-bottom: 3.25rem;
   }
   .page-hero--with-bg {
-    padding-top: 2.5rem;
-    padding-bottom: 4.25rem;
+    padding-top: 2rem;
+    padding-bottom: 3.25rem;
     background-position: 78% center;
   }
   .page-hero--with-bg::before {
