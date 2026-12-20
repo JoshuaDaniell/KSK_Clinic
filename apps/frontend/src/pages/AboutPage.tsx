@@ -300,25 +300,37 @@ export function AboutPage() {
           />
 
           <div className="services-grid">
-            {WHY_CHOOSE_PILLARS.map((pillar) => (
-              <div
-                key={pillar.id}
-                className="card"
-                style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}
-              >
-                <CheckCircle2
-                  size={20}
-                  style={{ color: 'var(--color-teal)', flexShrink: 0, marginTop: '2px' }}
-                  aria-hidden="true"
-                />
-                <div>
-                  <h3 style={{ fontSize: 'var(--text-base)', marginBottom: '0.35rem' }}>
-                    {pillar.title}
-                  </h3>
-                  <p style={{ fontSize: 'var(--text-sm)' }}>{pillar.description}</p>
+            {WHY_CHOOSE_PILLARS.map((item) => {
+              const pillar =
+                item.id === 'physiotherapy-rehab'
+                  ? {
+                      ...item,
+                      id: 'operative-non-operative',
+                      title: 'Operative and Non-Operative Treatment',
+                      description:
+                        'Balanced orthopaedic care prioritising non-operative recovery first—through targeted medication, bracing, joint therapy, and guided rehabilitation—alongside specialist surgical evaluation and joint replacement when needed.',
+                    }
+                  : item;
+              return (
+                <div
+                  key={pillar.id}
+                  className="card"
+                  style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}
+                >
+                  <CheckCircle2
+                    size={20}
+                    style={{ color: 'var(--color-teal)', flexShrink: 0, marginTop: '2px' }}
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <h3 style={{ fontSize: 'var(--text-base)', marginBottom: '0.35rem' }}>
+                      {pillar.title}
+                    </h3>
+                    <p style={{ fontSize: 'var(--text-sm)' }}>{pillar.description}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

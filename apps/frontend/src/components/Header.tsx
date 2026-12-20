@@ -167,7 +167,11 @@ export function Header() {
                       className="nav-dropdown__link"
                     >
                       <ServiceIcon slug={service.slug} size={15} />
-                      <span>{service.title}</span>
+                      <span>
+                        {service.slug === 'fracture-care' || service.slug === 'sports-injuries'
+                          ? `${service.title} (Operative & Non-Operative Management)`
+                          : service.title}
+                      </span>
                     </Link>
                   ))}
                 </div>
@@ -263,7 +267,11 @@ export function Header() {
                         className="mobile-services-sublink"
                       >
                         <ServiceIcon slug={service.slug} size={14} />
-                        <span>{service.title}</span>
+                        <span>
+                          {service.slug === 'fracture-care' || service.slug === 'sports-injuries'
+                            ? `${service.title} (Operative & Non-Operative Management)`
+                            : service.title}
+                        </span>
                       </Link>
                     ))}
                   </div>

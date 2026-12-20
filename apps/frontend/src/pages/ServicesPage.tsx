@@ -3,6 +3,8 @@ import {
   ArrowRight,
   CalendarPlus,
   CheckCircle2,
+  ExternalLink,
+  Instagram,
   Phone,
   Search,
   Stethoscope,
@@ -270,8 +272,58 @@ export function ServicesPage() {
           </div>
 
           <div
+            className="info-card"
+            style={{
+              marginTop: '1.5rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '1.25rem',
+              borderLeft: '4px solid var(--color-teal)',
+            }}
+          >
+            <div style={{ maxWidth: '720px' }}>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                  color: 'var(--color-teal)',
+                  fontWeight: 700,
+                  fontSize: 'var(--text-xs)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                  marginBottom: '0.4rem',
+                }}
+              >
+                <Instagram size={15} aria-hidden="true" />
+                <span>Clinic Video &amp; Patient Awareness</span>
+              </div>
+              <h3 style={{ marginBottom: '0.35rem', color: 'var(--color-navy)', fontSize: 'var(--text-lg)' }}>
+                Orthopaedic Guidance &amp; Clinical Care Highlights
+              </h3>
+              <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--color-steel)', lineHeight: 1.65 }}>
+                Explore how K.S.K Orthocare Clinic approaches bone, joint, fracture, and
+                outpatient care—combining clear diagnosis, non-operative recovery first, and
+                timely specialist treatment when needed.
+              </p>
+            </div>
+            <a
+              href="https://www.instagram.com/reel/DfXFgP3gaSa/?cnvx=eWxvbmdnNXA1Z3Np"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn--primary"
+            >
+              <Instagram size={15} aria-hidden="true" />
+              <span>Watch Reel on Instagram</span>
+              <ExternalLink size={14} aria-hidden="true" />
+            </a>
+          </div>
+
+          <div
             className="contact-banner-strip"
-            style={{ marginTop: '1.75rem' }}
+            style={{ marginTop: '1.5rem' }}
           >
             <div>
               <h3 style={{ marginBottom: '0.35rem', color: 'var(--color-navy)' }}>
