@@ -29,7 +29,7 @@ export function ClinicLogo({ variant = 'light', size = 'md' }: ClinicLogoProps) 
       />
       <span className="brand-wordmark">
         <span className="brand-wordmark__title" style={{ color: titleColor }}>
-          K.S.K Orthocare Clinic
+          K.S.K ORTHOCARE CLINIC
         </span>
         <span className="brand-wordmark__subtitle" style={{ color: subtitleColor }}>
           Avadi, Chennai • Move Free. Live Full.
