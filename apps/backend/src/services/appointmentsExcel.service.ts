@@ -44,7 +44,7 @@ function sanitizeCellText(value: string | undefined): string {
   return /^[=+\-@\t\r]/u.test(value) ? `'${value}` : value;
 }
 
-function formatSubmittedAt(value: string): string {
+export function formatSubmittedAt(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.valueOf())) {
     return sanitizeCellText(value);
