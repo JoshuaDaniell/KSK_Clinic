@@ -104,6 +104,8 @@ export function BookAppointmentPage() {
 
     if (cleanName.length < 2) {
       errors.patientFullName = 'Enter the patient’s full name (at least 2 characters).';
+    } else if (!/^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u.test(cleanName)) {
+      errors.patientFullName = 'Only letters are allowed in the patient name.';
     }
     if (!/^[6-9]\d{9}$/.test(cleanMobile)) {
       errors.mobileNumber = 'Enter a valid 10-digit Indian mobile number.';
@@ -397,8 +399,15 @@ export function BookAppointmentPage() {
                     className={`form-input compact-input${fieldErrors.patientFullName ? ' is-invalid' : ''}`}
                     value={patientFullName}
                     onChange={(e) => {
-                      setPatientFullName(e.target.value);
-                      if (fieldErrors.patientFullName) {
+                      const nextName = e.target.value;
+                      setPatientFullName(nextName);
+                      const trimmed = nextName.trim();
+                      if (trimmed && !/^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u.test(trimmed)) {
+                        setFieldErrors((p) => ({
+                          ...p,
+                          patientFullName: 'Only letters are allowed in the patient name.',
+                        }));
+                      } else if (fieldErrors.patientFullName) {
                         setFieldErrors((p) => ({ ...p, patientFullName: '' }));
                       }
                     }}
@@ -514,14 +523,11 @@ export function BookAppointmentPage() {
                     compact
                     selectedDate={selectedDate}
                     onSelectDate={(date) => {
-                      setSelectedDate(date);
-                      setFieldErrors((previous) => ({ ...previous, appointmentDate: '', timeSlot: '' }));
-                      if (
-                        requestedTime &&
-                        (!isWithinClinicHours(date, requestedTime) || isPastTimeForDate(date, requestedTime))
-                      ) {
+                      if (date !== selectedDate) {
                         setRequestedTime('');
                       }
+                      setSelectedDate(date);
+                      setFieldErrors((previous) => ({ ...previous, appointmentDate: '', timeSlot: '' }));
                     }}
                   />
                   {fieldErrors.appointmentDate && (
