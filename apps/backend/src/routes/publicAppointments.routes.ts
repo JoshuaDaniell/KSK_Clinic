@@ -130,7 +130,6 @@ async function handleSubmission(req: Request, res: Response): Promise<void> {
     phoneNumber: parsed.data.phoneNumber,
     age: parsed.data.age,
     gender: parsed.data.gender,
-    email: parsed.data.email,
     service: parsed.data.service,
     appointmentDate: parsed.data.appointmentDate,
     timeSlot: parsed.data.timeSlot,
