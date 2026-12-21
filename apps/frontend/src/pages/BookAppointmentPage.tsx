@@ -231,6 +231,11 @@ export function BookAppointmentPage() {
 
   const resetForAnotherBooking = () => {
     setConfirmedBooking(null);
+    setPatientFullName('');
+    setMobileNumber('');
+    setAge('');
+    setGender('Male');
+    setSelectedDate(getTodayIST());
     setRequestedTime('');
     setReasonForVisit('');
     setConsentAccepted(false);
