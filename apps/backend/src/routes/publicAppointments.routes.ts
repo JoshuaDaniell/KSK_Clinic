@@ -14,7 +14,6 @@ const appointmentSchema = z.object({
   phoneNumber: z.string().trim().regex(/^\+?[0-9][0-9 ()-]{6,19}$/u).transform((value) => value.replace(/[ ()-]/g, '')),
   age: z.number().int().min(0).max(120),
   gender: z.enum(['Male', 'Female', 'Other', 'Prefer not to say']),
-  email: z.union([z.literal(''), z.string().trim().email().max(254)]).optional().transform((value) => value ? value.toLowerCase() : undefined),
   reason: cleanText(500).optional(),
   service: cleanText(120),
   appointmentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/u).refine((value) => {

@@ -116,7 +116,6 @@ export interface PublicAppointmentPayload {
   phoneNumber: string;
   age: number;
   gender: 'Male' | 'Female' | 'Other' | 'Prefer not to say';
-  email?: string;
   reason?: string;
   service: string;
   appointmentDate: string;

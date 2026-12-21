@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   AlertCircle,
   CalendarDays,
@@ -8,55 +8,14 @@ import {
   Phone,
   Printer,
 } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
 import { BookingCalendar } from '../components/BookingCalendar';
 import { PageHero } from '../components/PageHero';
 import { CLINIC_INFO } from '../data/clinic';
-import { type MedicalServiceItem, OFFICIAL_SERVICES } from '../data/services';
 import {
   ApiError,
   type AppointmentRecord,
   api,
 } from '../lib/api';
-
-interface DiagnosticBookingCardItem {
-  slug: 'laboratory-services' | 'ecg' | 'x-ray';
-  title: string;
-  description: string;
-  imageUrl: string;
-  imageAlt: string;
-  linkedServiceSlug: string;
-}
-
-const DIAGNOSTIC_BOOKING_CARDS: DiagnosticBookingCardItem[] = [
-  {
-    slug: 'laboratory-services',
-    title: 'Laboratory Services',
-    description: 'Comprehensive laboratory testing and diagnostic services.',
-    imageUrl: '/images/services/laboratory-services.jpg',
-    imageAlt:
-      'Clinical laboratory technologist performing a blood sample test with modern laboratory analyzers',
-    linkedServiceSlug: 'diagnostic-services',
-  },
-  {
-    slug: 'ecg',
-    title: 'ECG',
-    description: 'Accurate heart rhythm monitoring and cardiac assessment.',
-    imageUrl: '/images/services/ecg-monitoring.jpg',
-    imageAlt:
-      'Modern 12-lead ECG monitoring machine showing heart rhythm waveform next to examination bed',
-    linkedServiceSlug: 'diagnostic-services',
-  },
-  {
-    slug: 'x-ray',
-    title: 'X-Ray',
-    description: 'Advanced diagnostic imaging for accurate medical evaluation.',
-    imageUrl: '/images/services/xray-imaging.jpg',
-    imageAlt:
-      'Modern digital X-ray radiology system in a clean diagnostic imaging suite',
-    linkedServiceSlug: 'diagnostic-services',
-  },
-];
 
 function getTodayIST(): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -68,24 +27,14 @@ function getTodayIST(): string {
 }
 
 export function BookAppointmentPage() {
-  const [searchParams] = useSearchParams();
-  const initialServiceSlug = searchParams.get('service') ?? '';
-
   // Patient Information fields (at the top)
   const [patientFullName, setPatientFullName] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
   const [age, setAge] = useState('');
   const [gender, setGender] = useState<'Male' | 'Female' | 'Other' | 'Prefer not to say'>('Male');
-  const [email, setEmail] = useState('');
   const [reasonForVisit, setReasonForVisit] = useState('');
 
-  // Service, Doctor, Date & Time Slot selections
-  const [selectedService, setSelectedService] = useState<MedicalServiceItem | null>(
-    () => OFFICIAL_SERVICES.find((service) => service.slug === initialServiceSlug) ?? OFFICIAL_SERVICES[0] ?? null
-  );
-  const [selectedDiagnosticSlug, setSelectedDiagnosticSlug] = useState<
-    DiagnosticBookingCardItem['slug'] | null
-  >(null);
+  // Date & Time Slot selections
   const [selectedDate, setSelectedDate] = useState<string>(getTodayIST());
   const [requestedTime, setRequestedTime] = useState('');
 
@@ -99,45 +48,11 @@ export function BookAppointmentPage() {
   } | null>(null);
   const idempotencyKey = useRef<string | null>(null);
 
-  const selectedDiagnosticCard = useMemo(
-    () => DIAGNOSTIC_BOOKING_CARDS.find((c) => c.slug === selectedDiagnosticSlug) ?? null,
-    [selectedDiagnosticSlug]
-  );
-
-  const handleSelectDiagnosticCard = (slug: DiagnosticBookingCardItem['slug']) => {
-    const card = DIAGNOSTIC_BOOKING_CARDS.find((c) => c.slug === slug);
-    if (!card) return;
-    const baseService = OFFICIAL_SERVICES.find((s) => s.slug === card.linkedServiceSlug) ?? OFFICIAL_SERVICES[0] ?? null;
-
-    setSelectedDiagnosticSlug(slug);
-    setSelectedService(baseService);
-    setRequestedTime('');
-    setSubmitError(null);
-    setFieldErrors((prev) => ({ ...prev, service: '', timeSlot: '' }));
-
-  };
-
-  const handleServiceChange = (value: string) => {
-    if (value.startsWith('diagnostic:')) {
-      const slug = value.replace('diagnostic:', '') as DiagnosticBookingCardItem['slug'];
-      handleSelectDiagnosticCard(slug);
-      return;
-    }
-
-    setSelectedDiagnosticSlug(null);
-    const nextService = OFFICIAL_SERVICES.find((s) => s.slug === value) ?? null;
-    setSelectedService(nextService);
-    setRequestedTime('');
-    setSubmitError(null);
-    setFieldErrors((prev) => ({ ...prev, service: '', timeSlot: '' }));
-  };
-
   const validateAllFields = (): boolean => {
     const errors: Record<string, string> = {};
     const cleanName = patientFullName.trim();
     const numericAge = Number(age);
     const cleanMobile = mobileNumber.trim();
-    const cleanEmail = email.trim();
 
     if (cleanName.length < 2) {
       errors.patientFullName = 'Enter the patient’s full name (at least 2 characters).';
@@ -154,17 +69,11 @@ export function BookAppointmentPage() {
     ) {
       errors.age = 'Enter a valid age between 0 and 120.';
     }
-    if (!selectedService) {
-      errors.service = 'Please select a Medical Service.';
-    }
     if (!selectedDate) {
       errors.appointmentDate = 'Please select an appointment date.';
     }
     if (!requestedTime) {
       errors.timeSlot = 'Please choose your preferred time.';
-    }
-    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      errors.email = 'Please enter a valid email address or leave blank.';
     }
     if (!consentAccepted) {
       errors.consent = 'Please accept the clinic privacy consent before booking.';
@@ -185,18 +94,7 @@ export function BookAppointmentPage() {
 
     setSubmitting(true);
     try {
-      const diagTag = selectedDiagnosticCard
-        ? selectedDiagnosticCard.slug === 'ecg'
-          ? 'ECG (Electrocardiogram)'
-          : selectedDiagnosticCard.title
-        : '';
-      const rawReason = reasonForVisit.trim();
-      const combinedReason = diagTag
-        ? (rawReason ? `[${diagTag}] ${rawReason}` : `Requested Service: ${diagTag}`).slice(
-            0,
-            500
-          )
-        : rawReason || undefined;
+      const combinedReason = reasonForVisit.trim() || undefined;
 
       idempotencyKey.current ??= crypto.randomUUID();
       const response = await api.submitPublicAppointment({
@@ -204,10 +102,7 @@ export function BookAppointmentPage() {
         phoneNumber: mobileNumber.trim(),
         age: Number(age),
         gender,
-        email: email.trim() || undefined,
-        service: selectedDiagnosticCard
-          ? `${selectedDiagnosticCard.title} (${selectedService?.title ?? 'Diagnostic Services'})`
-          : selectedService?.title ?? 'General Consultation',
+        service: 'General Consultation',
         appointmentDate: selectedDate,
         timeSlot: requestedTime,
         reason: combinedReason,
@@ -228,11 +123,11 @@ export function BookAppointmentPage() {
           age: Number(age),
           gender,
           mobileNumber: mobileNumber.trim(),
-          email: email.trim() || null,
+          email: null,
           departmentId: 0,
           departmentName: 'Clinic',
-          serviceId: selectedService?.id ?? null,
-          serviceTitle: selectedService?.title ?? 'General Consultation',
+          serviceId: null,
+          serviceTitle: 'General Consultation',
           doctorId: null,
           doctorName: 'To be assigned by the clinic',
           doctorQualifications: null,
@@ -265,11 +160,6 @@ export function BookAppointmentPage() {
       'Current Status   : Development test only; appointment not confirmed',
       `Patient Name     : ${appt.patientName}`,
       `Mobile Number    : ${appt.mobileNumber}`,
-      `Medical Service  : ${
-        selectedDiagnosticCard
-          ? `${selectedDiagnosticCard.title} (${appt.serviceTitle || 'Diagnostic Services'})`
-          : appt.serviceTitle || selectedService?.title || appt.departmentName
-      }`,
       `Doctor           : ${appt.doctorName}`,
       `Appointment Date : ${appt.appointmentDate}`,
       `Appointment Time : ${appt.appointmentTimeLabel} (${appt.sessionType})`,
@@ -290,7 +180,6 @@ export function BookAppointmentPage() {
   const resetForAnotherBooking = () => {
     setConfirmedBooking(null);
     setRequestedTime('');
-    setSelectedDiagnosticSlug(null);
     setReasonForVisit('');
     setConsentAccepted(false);
     setSubmitError(null);
@@ -354,14 +243,6 @@ export function BookAppointmentPage() {
                   <div className="summary-row__label">Patient</div>
                   <div className="summary-row__value">
                     {appt.patientName}
-                  </div>
-                </div>
-                <div>
-                  <div className="summary-row__label">Medical Service</div>
-                  <div className="summary-row__value">
-                    {selectedDiagnosticCard
-                      ? `${selectedDiagnosticCard.title} (${appt.serviceTitle || 'Diagnostic Services'})`
-                      : appt.serviceTitle || selectedService?.title || appt.departmentName}
                   </div>
                 </div>
                 <div>
@@ -544,26 +425,6 @@ export function BookAppointmentPage() {
 
               <div className="compact-patient-row-secondary">
                 <div className="form-field">
-                  <label htmlFor="patient-email" className="form-label">
-                    Email Address (Optional)
-                  </label>
-                  <input
-                    id="patient-email"
-                    type="email"
-                    className={`form-input compact-input${fieldErrors.email ? ' is-invalid' : ''}`}
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
-                    }}
-                    placeholder="name@example.com"
-                  />
-                  {fieldErrors.email && (
-                    <span className="form-error">{fieldErrors.email}</span>
-                  )}
-                </div>
-
-                <div className="form-field">
                   <label htmlFor="visit-reason" className="form-label">
                     Symptoms / Reason for Visit (Optional)
                   </label>
@@ -576,107 +437,6 @@ export function BookAppointmentPage() {
                     onChange={(e) => setReasonForVisit(e.target.value)}
                     placeholder="Briefly describe your symptoms or consultation need"
                   />
-                </div>
-              </div>
-            </div>
-
-            {/* SERVICE SELECTION */}
-            <div className="compact-booking-group">
-              <div className="compact-booking-group__head">
-                <h2 className="compact-booking-group__title">Medical Service</h2>
-              </div>
-
-              <div className="compact-form-grid">
-                <div className="form-field">
-                  <label htmlFor="medical-service-select" className="form-label">
-                    Medical Service *
-                  </label>
-                  <select
-                    id="medical-service-select"
-                    className={`form-select compact-input${fieldErrors.service ? ' is-invalid' : ''}`}
-                    value={
-                      selectedDiagnosticSlug
-                        ? `diagnostic:${selectedDiagnosticSlug}`
-                        : (selectedService?.slug ?? '')
-                    }
-                    onChange={(e) => handleServiceChange(e.target.value)}
-                  >
-                    <optgroup label="Medical Consultations">
-                      {OFFICIAL_SERVICES.map((svc) => (
-                        <option key={svc.slug} value={svc.slug}>
-                          {svc.title}
-                        </option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Diagnostic &amp; Imaging Services">
-                      <option value="diagnostic:laboratory-services">
-                        Laboratory Services
-                      </option>
-                      <option value="diagnostic:ecg">
-                        ECG (Electrocardiogram)
-                      </option>
-                      <option value="diagnostic:x-ray">
-                        X-Ray
-                      </option>
-                    </optgroup>
-                  </select>
-                  {fieldErrors.service && (
-                    <span className="form-error">{fieldErrors.service}</span>
-                  )}
-                </div>
-
-              </div>
-
-              {/* HORIZONTAL DIAGNOSTIC SERVICE CARDS */}
-              <div className="diagnostic-cards-subsection">
-                <div className="diagnostic-cards-subsection__head">
-                  <span className="diagnostic-cards-subsection__label">
-                    Diagnostic &amp; Imaging Services
-                  </span>
-                  <span className="diagnostic-cards-subsection__hint">
-                    Click a card below to select directly for your appointment
-                  </span>
-                </div>
-
-                <div className="diagnostic-booking-cards-grid">
-                  {DIAGNOSTIC_BOOKING_CARDS.map((card) => {
-                    const isSelected = selectedDiagnosticSlug === card.slug;
-                    return (
-                      <button
-                        key={card.slug}
-                        type="button"
-                        onClick={() => handleSelectDiagnosticCard(card.slug)}
-                        className={`diagnostic-booking-card${isSelected ? ' is-selected' : ''}`}
-                        aria-pressed={isSelected}
-                      >
-                        <div className="diagnostic-booking-card__media">
-                          <img
-                            src={card.imageUrl}
-                            alt={card.imageAlt}
-                            loading="lazy"
-                          />
-                        </div>
-                        <div className="diagnostic-booking-card__body">
-                          <h3 className="diagnostic-booking-card__title">
-                            {card.title}
-                          </h3>
-                          <p className="diagnostic-booking-card__desc">
-                            {card.description}
-                          </p>
-                          <div className="diagnostic-booking-card__action">
-                            {isSelected ? (
-                              <>
-                                <CheckCircle2 size={15} aria-hidden="true" />
-                                <span>Selected</span>
-                              </>
-                            ) : (
-                              <span>Select Service</span>
-                            )}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
                 </div>
               </div>
             </div>
