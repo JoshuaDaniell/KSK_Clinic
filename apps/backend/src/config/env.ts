@@ -18,6 +18,16 @@ const envSchema = z.object({
   ),
   CAPTCHA_ENABLED: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
   PUBLIC_APPOINTMENT_RATE_LIMIT: z.coerce.number().int().positive().default(5),
+  APPOINTMENTS_EXCEL_PATH: z.string().trim().min(1).optional(),
+  APPOINTMENTS_EXPORT_KEY: z.string().trim().min(16).optional(),
+  GOOGLE_SHEETS_WEBHOOK_URL: z.preprocess(
+    (value) => typeof value === 'string' && value.trim() === '' ? undefined : value,
+    z.string().url().refine((value) => new URL(value).protocol === 'https:', 'GOOGLE_SHEETS_WEBHOOK_URL must use HTTPS').optional()
+  ),
+  GOOGLE_SHEETS_WEBHOOK_SECRET: z.preprocess(
+    (value) => typeof value === 'string' && value.trim() === '' ? undefined : value,
+    z.string().trim().min(1).optional()
+  ),
   JWT_SECRET: z
     .string()
     .min(16, 'JWT_SECRET must be at least 16 characters')

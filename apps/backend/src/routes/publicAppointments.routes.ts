@@ -3,6 +3,8 @@ import express, { Router, type Request, type Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { env } from '../config/env.js';
+import { appendAppointmentToExcel } from '../services/appointmentsExcel.service.js';
+import { appendAppointmentToGoogleSheet } from '../services/googleSheets.service.js';
 
 const router = Router();
 
@@ -69,10 +71,6 @@ async function handleSubmission(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  if (env.NODE_ENV === 'production' && !env.CAPTCHA_ENABLED) {
-    res.status(503).json({ error: 'Appointment booking is temporarily unavailable.' });
-    return;
-  }
   if (env.CAPTCHA_ENABLED && (!env.CAPTCHA_SECRET || !env.CAPTCHA_VERIFY_URL || !parsed.data.captchaToken)) {
     res.status(503).json({ error: 'Appointment booking is temporarily unavailable.' });
     return;
@@ -93,7 +91,11 @@ async function handleSubmission(req: Request, res: Response): Promise<void> {
       res.status(409).json({ error: 'Idempotency-Key was already used with different appointment details.' });
       return;
     }
-    res.status(200).json({ received: true, referenceId: previous.referenceId, message: 'Appointment request received for development testing.' });
+    res.status(200).json({
+      received: true,
+      referenceId: previous.referenceId,
+      message: 'Appointment request received. The clinic will confirm availability shortly.',
+    });
     return;
   }
 
@@ -119,12 +121,35 @@ async function handleSubmission(req: Request, res: Response): Promise<void> {
   }
 
   const referenceId = `DEV-${randomUUID().slice(0, 8).toUpperCase()}`;
+  const submittedAt = new Date().toISOString();
+
+  const entry = {
+    referenceId,
+    submittedAt,
+    patientName: parsed.data.patientName,
+    phoneNumber: parsed.data.phoneNumber,
+    age: parsed.data.age,
+    gender: parsed.data.gender,
+    email: parsed.data.email,
+    service: parsed.data.service,
+    appointmentDate: parsed.data.appointmentDate,
+    timeSlot: parsed.data.timeSlot,
+    reason: parsed.data.reason,
+  };
+
+  await appendAppointmentToExcel(entry);
+  await appendAppointmentToGoogleSheet(entry);
+
   // Development-only console output was requested for testing; never emit patient details in production.
   if (env.NODE_ENV !== 'production') {
     console.info('[development appointment received]', JSON.stringify({ ...parsed.data, captchaToken: undefined, referenceId }));
   }
   idempotencyRecords.set(idempotencyId, { payloadHash, referenceId, expiresAt: now + 24 * 60 * 60 * 1000 });
-  res.status(200).json({ received: true, referenceId, message: 'Appointment request received for development testing.' });
+  res.status(200).json({
+    received: true,
+    referenceId,
+    message: 'Appointment request received. The clinic will confirm availability shortly.',
+  });
 }
 
 export const publicAppointmentsRouter = router;

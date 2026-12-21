@@ -13,6 +13,7 @@ dist/
 # Runtime uploaded media (static initial gallery assets live in apps/frontend/public/images/)
 apps/backend/uploads/*
 !apps/backend/uploads/.gitkeep
+apps/backend/data/*.xlsx
 
 # Logs & OS files
 *.log

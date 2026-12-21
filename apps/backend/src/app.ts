@@ -6,6 +6,7 @@ import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { reviewsRouter } from './routes/reviews.routes.js';
 import { publicAppointmentsRouter } from './routes/publicAppointments.routes.js';
+import { appointmentsExportRouter } from './routes/appointmentsExport.routes.js';
 
 export function createApp() {
   const app = express();
@@ -35,6 +36,7 @@ export function createApp() {
     res.json({ status: 'ok', service: 'ksk-orthocare-backend' });
   });
   app.use('/api/reviews', reviewsRouter);
+  app.use('/api/appointments/export', appointmentsExportRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
