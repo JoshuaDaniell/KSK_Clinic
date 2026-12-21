@@ -72,6 +72,27 @@ export function formatSubmittedAt(value: string): string {
   return `${day}/${month}/${year}, ${hour}:${minute} ${dayPeriod}`;
 }
 
+export function formatAppointmentDate(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value.trim());
+  if (!match) {
+    return sanitizeCellText(value);
+  }
+  const [, year, month, day] = match;
+  return `${day}/${month}/${year}`;
+}
+
+export function formatTimeSlot(value: string): string {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/u.exec(value.trim());
+  if (!match) {
+    return sanitizeCellText(value);
+  }
+  const hours24 = Number(match[1]);
+  const minutes = match[2];
+  const period = hours24 >= 12 ? 'PM' : 'AM';
+  const hours12 = String(hours24 % 12 || 12).padStart(2, '0');
+  return `${hours12}:${minutes} ${period}`;
+}
+
 function styleHeaderRow(worksheet: ExcelJS.Worksheet): void {
   const headerRow = worksheet.getRow(1);
   headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
@@ -106,19 +127,23 @@ async function writeEntryToWorkbook(entry: AppointmentExcelEntry): Promise<strin
     styleHeaderRow(worksheet);
   } else {
     worksheet.columns = COLUMNS;
+    for (let col = COLUMNS.length + 1; col <= worksheet.columnCount; col++) {
+      worksheet.getColumn(col).values = [];
+    }
+    styleHeaderRow(worksheet);
   }
 
-  worksheet.addRow({
-    referenceId: sanitizeCellText(entry.referenceId),
-    submittedAt: formatSubmittedAt(entry.submittedAt),
-    patientName: sanitizeCellText(entry.patientName),
-    phoneNumber: sanitizeCellText(entry.phoneNumber),
-    age: entry.age,
-    gender: sanitizeCellText(entry.gender),
-    appointmentDate: sanitizeCellText(entry.appointmentDate),
-    timeSlot: sanitizeCellText(entry.timeSlot),
-    reason: sanitizeCellText(entry.reason),
-  });
+  worksheet.addRow([
+    sanitizeCellText(entry.referenceId),
+    formatSubmittedAt(entry.submittedAt),
+    sanitizeCellText(entry.patientName),
+    sanitizeCellText(entry.phoneNumber),
+    entry.age,
+    sanitizeCellText(entry.gender),
+    formatAppointmentDate(entry.appointmentDate),
+    formatTimeSlot(entry.timeSlot),
+    sanitizeCellText(entry.reason),
+  ]);
 
   await workbook.xlsx.writeFile(filePath);
   return filePath;

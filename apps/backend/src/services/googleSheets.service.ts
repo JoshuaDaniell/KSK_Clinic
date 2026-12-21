@@ -1,5 +1,10 @@
 import { env } from '../config/env.js';
-import { formatSubmittedAt, type AppointmentExcelEntry } from './appointmentsExcel.service.js';
+import {
+  formatAppointmentDate,
+  formatSubmittedAt,
+  formatTimeSlot,
+  type AppointmentExcelEntry,
+} from './appointmentsExcel.service.js';
 
 export async function appendAppointmentToGoogleSheet(entry: AppointmentExcelEntry): Promise<void> {
   if (!env.GOOGLE_SHEETS_WEBHOOK_URL) {
@@ -15,6 +20,8 @@ export async function appendAppointmentToGoogleSheet(entry: AppointmentExcelEntr
       secret: env.GOOGLE_SHEETS_WEBHOOK_SECRET,
       ...entry,
       submittedAt: formatSubmittedAt(entry.submittedAt),
+      appointmentDate: formatAppointmentDate(entry.appointmentDate),
+      timeSlot: formatTimeSlot(entry.timeSlot),
     }),
     signal: AbortSignal.timeout(8000),
   });
