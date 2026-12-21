@@ -360,7 +360,8 @@
   background-color: var(--color-teal-tint);
 }
 
-.slot-btn.is-selected {
+.slot-btn.is-selected,
+.slot-btn.is-selected:hover:not(:disabled) {
   background-color: var(--color-navy);
   border-color: var(--color-navy);
   color: var(--color-white);
