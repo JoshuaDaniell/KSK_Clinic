@@ -10,7 +10,6 @@ export interface AppointmentExcelEntry {
   phoneNumber: string;
   age: number;
   gender: string;
-  email?: string;
   service: string;
   appointmentDate: string;
   timeSlot: string;
@@ -21,12 +20,11 @@ const SHEET_NAME = 'Appointments';
 
 const COLUMNS: Array<{ header: string; key: keyof AppointmentExcelEntry; width: number }> = [
   { header: 'Reference ID', key: 'referenceId', width: 18 },
-  { header: 'Submitted At', key: 'submittedAt', width: 26 },
+  { header: 'Submitted At', key: 'submittedAt', width: 24 },
   { header: 'Patient Name', key: 'patientName', width: 24 },
   { header: 'Phone Number', key: 'phoneNumber', width: 18 },
   { header: 'Age', key: 'age', width: 8 },
   { header: 'Gender', key: 'gender', width: 18 },
-  { header: 'Email', key: 'email', width: 28 },
   { header: 'Service', key: 'service', width: 32 },
   { header: 'Appointment Date', key: 'appointmentDate', width: 18 },
   { header: 'Time Slot', key: 'timeSlot', width: 12 },
@@ -44,6 +42,23 @@ export function getAppointmentsExcelPath(): string {
 function sanitizeCellText(value: string | undefined): string {
   if (!value) return '';
   return /^[=+\-@\t\r]/u.test(value) ? `'${value}` : value;
+}
+
+function formatSubmittedAt(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.valueOf())) {
+    return sanitizeCellText(value);
+  }
+
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+  const hours24 = date.getHours();
+  const period = hours24 >= 12 ? 'PM' : 'AM';
+  const hours12 = String(hours24 % 12 || 12).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+
+  return `${day}/${month}/${year}, ${hours12}:${minutes} ${period}`;
 }
 
 function styleHeaderRow(worksheet: ExcelJS.Worksheet): void {
@@ -84,12 +99,11 @@ async function writeEntryToWorkbook(entry: AppointmentExcelEntry): Promise<strin
 
   worksheet.addRow({
     referenceId: sanitizeCellText(entry.referenceId),
-    submittedAt: sanitizeCellText(entry.submittedAt),
+    submittedAt: formatSubmittedAt(entry.submittedAt),
     patientName: sanitizeCellText(entry.patientName),
     phoneNumber: sanitizeCellText(entry.phoneNumber),
     age: entry.age,
     gender: sanitizeCellText(entry.gender),
-    email: sanitizeCellText(entry.email),
     service: sanitizeCellText(entry.service),
     appointmentDate: sanitizeCellText(entry.appointmentDate),
     timeSlot: sanitizeCellText(entry.timeSlot),
