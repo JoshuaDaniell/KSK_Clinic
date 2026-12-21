@@ -3,10 +3,13 @@ import {
   AlertCircle,
   CalendarDays,
   CheckCircle2,
+  Clock,
   Download,
   MapPin,
+  Moon,
   Phone,
   Printer,
+  Sun,
 } from 'lucide-react';
 import { BookingCalendar } from '../components/BookingCalendar';
 import { PageHero } from '../components/PageHero';
@@ -24,6 +27,51 @@ function getTodayIST(): string {
     month: '2-digit',
     day: '2-digit',
   }).format(new Date());
+}
+
+function getCurrentMinutesIST(): number {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date());
+  const [hours, minutes] = parts.split(':').map(Number);
+  return (hours || 0) * 60 + (minutes || 0);
+}
+
+function parseTimeToMinutes(timeHHMM: string): number {
+  const [hours, minutes] = timeHHMM.split(':').map(Number);
+  return (hours || 0) * 60 + (minutes || 0);
+}
+
+function formatSlotLabel(timeHHMM: string): string {
+  const [hours, minutes] = timeHHMM.split(':').map(Number);
+  const period = hours >= 12 ? 'PM' : 'AM';
+  const hour12 = hours % 12 || 12;
+  return `${hour12}:${String(minutes).padStart(2, '0')} ${period}`;
+}
+
+const MORNING_SLOTS = ['10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30'];
+const EVENING_SLOTS = ['18:00', '18:30', '19:00', '19:30', '20:00', '20:30'];
+
+function getWeekdayFromISO(isoDate: string): number {
+  return new Date(`${isoDate}T00:00:00Z`).getUTCDay();
+}
+
+function isWithinClinicHours(isoDate: string, timeHHMM: string): boolean {
+  if (!isoDate || !/^\d{2}:\d{2}$/.test(timeHHMM)) return false;
+  const minutes = parseTimeToMinutes(timeHHMM);
+  const isMorning = minutes >= 10 * 60 && minutes <= 14 * 60;
+  const isSunday = getWeekdayFromISO(isoDate) === 0;
+  const isEvening = !isSunday && minutes >= 18 * 60 && minutes <= 21 * 60;
+  return isMorning || isEvening;
+}
+
+function isPastTimeForDate(isoDate: string, timeHHMM: string): boolean {
+  if (!isoDate || !/^\d{2}:\d{2}$/.test(timeHHMM)) return false;
+  if (isoDate !== getTodayIST()) return false;
+  return parseTimeToMinutes(timeHHMM) <= getCurrentMinutesIST();
 }
 
 export function BookAppointmentPage() {
@@ -74,6 +122,10 @@ export function BookAppointmentPage() {
     }
     if (!requestedTime) {
       errors.timeSlot = 'Please choose your preferred time.';
+    } else if (!isWithinClinicHours(selectedDate, requestedTime)) {
+      errors.timeSlot = 'No appointment can be booked at that time.';
+    } else if (isPastTimeForDate(selectedDate, requestedTime)) {
+      errors.timeSlot = 'No appointment can be booked at that time. Please select an upcoming time.';
     }
     if (!consentAccepted) {
       errors.consent = 'Please accept the clinic privacy consent before booking.';
@@ -458,7 +510,13 @@ export function BookAppointmentPage() {
                     selectedDate={selectedDate}
                     onSelectDate={(date) => {
                       setSelectedDate(date);
-                      setFieldErrors((previous) => ({ ...previous, appointmentDate: '' }));
+                      setFieldErrors((previous) => ({ ...previous, appointmentDate: '', timeSlot: '' }));
+                      if (
+                        requestedTime &&
+                        (!isWithinClinicHours(date, requestedTime) || isPastTimeForDate(date, requestedTime))
+                      ) {
+                        setRequestedTime('');
+                      }
                     }}
                   />
                   {fieldErrors.appointmentDate && (
@@ -469,27 +527,120 @@ export function BookAppointmentPage() {
                 </div>
 
                 <div className="compact-slots-area">
-                  <div className="compact-slots-header">
-                    <label className="compact-slots-heading" htmlFor="requested-time">
-                      Preferred time (requested, subject to clinic confirmation)
-                    </label>
-                    <span className="compact-slots-tz">IST (Asia/Kolkata)</span>
-                  </div>
-                  <input
-                    id="requested-time"
-                    type="time"
-                    className={`form-input compact-input${fieldErrors.timeSlot ? ' is-invalid' : ''}`}
-                    value={requestedTime}
-                    onChange={(event) => {
-                      setRequestedTime(event.target.value);
-                      setFieldErrors((previous) => ({ ...previous, timeSlot: '' }));
-                    }}
-                    required
-                  />
-                  {fieldErrors.timeSlot && <span className="form-error">{fieldErrors.timeSlot}</span>}
-                  <p className="compact-slots-status">
-                    Choose the time you prefer. The clinic will confirm availability through HMS.
-                  </p>
+                  {(() => {
+                    const isSunday = getWeekdayFromISO(selectedDate) === 0;
+                    const outOfHours = Boolean(requestedTime) && !isWithinClinicHours(selectedDate, requestedTime);
+                    const pastToday =
+                      Boolean(requestedTime) && !outOfHours && isPastTimeForDate(selectedDate, requestedTime);
+                    const timeUnavailableMessage = outOfHours
+                      ? isSunday
+                        ? 'No appointment can be booked at that time. Sunday clinic hours are 10:00 AM – 2:00 PM only.'
+                        : 'No appointment can be booked at that time. Clinic hours are 10:00 AM – 2:00 PM and 6:00 PM – 9:00 PM.'
+                      : pastToday
+                        ? 'No appointment can be booked at that time. Please choose an upcoming slot within clinic hours.'
+                        : null;
+
+                    return (
+                      <>
+                        <div className="compact-slots-header">
+                          <label className="compact-slots-heading" htmlFor="requested-time">
+                            Preferred time (Clinic hours only)
+                          </label>
+                          <span className="compact-slots-tz">IST (Asia/Kolkata)</span>
+                        </div>
+
+                        <p className="compact-slots-status" style={{ marginBottom: '0.75rem' }}>
+                          {isSunday
+                            ? 'Sunday availability: Morning 10:00 AM – 2:00 PM (Evening closed)'
+                            : 'Mon – Sat availability: Morning 10:00 AM – 2:00 PM & Evening 6:00 PM – 9:00 PM'}
+                        </p>
+
+                        <div className="session-block" style={{ marginBottom: '1rem' }}>
+                          <div className="session-block__title">
+                            <Sun size={15} aria-hidden="true" />
+                            <span>Morning Session (10:00 AM – 2:00 PM)</span>
+                          </div>
+                          <div className="slots-grid">
+                            {MORNING_SLOTS.map((slot) => {
+                              const disabled = isPastTimeForDate(selectedDate, slot);
+                              const isSelected = requestedTime === slot;
+                              return (
+                                <button
+                                  key={slot}
+                                  type="button"
+                                  disabled={disabled}
+                                  className={`slot-btn${isSelected ? ' is-selected' : ''}`}
+                                  onClick={() => {
+                                    setRequestedTime(slot);
+                                    setFieldErrors((previous) => ({ ...previous, timeSlot: '' }));
+                                  }}
+                                >
+                                  <span>{formatSlotLabel(slot)}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="session-block" style={{ marginBottom: '1rem' }}>
+                          <div className="session-block__title">
+                            <Moon size={15} aria-hidden="true" />
+                            <span>Evening Session (6:00 PM – 9:00 PM)</span>
+                          </div>
+                          {isSunday ? (
+                            <p className="compact-slots-status" style={{ margin: 0 }}>
+                              No evening appointments on Sundays. Please choose a Morning Session time.
+                            </p>
+                          ) : (
+                            <div className="slots-grid">
+                              {EVENING_SLOTS.map((slot) => {
+                                const disabled = isPastTimeForDate(selectedDate, slot);
+                                const isSelected = requestedTime === slot;
+                                return (
+                                  <button
+                                    key={slot}
+                                    type="button"
+                                    disabled={disabled}
+                                    className={`slot-btn${isSelected ? ' is-selected' : ''}`}
+                                    onClick={() => {
+                                      setRequestedTime(slot);
+                                      setFieldErrors((previous) => ({ ...previous, timeSlot: '' }));
+                                    }}
+                                  >
+                                    <span>{formatSlotLabel(slot)}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="form-field" style={{ marginBottom: '0.4rem' }}>
+                          <label htmlFor="requested-time" className="form-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                            <Clock size={13} aria-hidden="true" />
+                            <span>Or pick a custom time within clinic hours</span>
+                          </label>
+                          <input
+                            id="requested-time"
+                            type="time"
+                            className={`form-input compact-input${fieldErrors.timeSlot || timeUnavailableMessage ? ' is-invalid' : ''}`}
+                            value={requestedTime}
+                            onChange={(event) => {
+                              setRequestedTime(event.target.value);
+                              setFieldErrors((previous) => ({ ...previous, timeSlot: '' }));
+                            }}
+                            required
+                          />
+                        </div>
+
+                        {(timeUnavailableMessage || fieldErrors.timeSlot) && (
+                          <span className="form-error" role="alert">
+                            {timeUnavailableMessage ?? fieldErrors.timeSlot}
+                          </span>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             </div>

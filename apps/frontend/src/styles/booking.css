@@ -306,7 +306,8 @@
   border-color: var(--color-navy);
 }
 
-.calendar-day.is-selected {
+.calendar-day.is-selected,
+.calendar-day.is-selected:hover:not(:disabled) {
   background-color: var(--color-teal);
   color: var(--color-white);
   border-color: var(--color-teal);

@@ -26,6 +26,15 @@ const appointmentSchema = z.object({
   captchaToken: z.string().trim().min(1).max(4096).optional(),
 }).strict();
 
+function isWithinClinicHours(appointmentDate: string, timeSlot: string): boolean {
+  const weekday = new Date(`${appointmentDate}T00:00:00.000Z`).getUTCDay();
+  const [hours, mins] = timeSlot.split(':').map(Number);
+  const minutes = (hours || 0) * 60 + (mins || 0);
+  const isMorning = minutes >= 10 * 60 && minutes <= 14 * 60;
+  const isEvening = weekday !== 0 && minutes >= 18 * 60 && minutes <= 21 * 60;
+  return isMorning || isEvening;
+}
+
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: env.PUBLIC_APPOINTMENT_RATE_LIMIT,
@@ -68,6 +77,11 @@ async function handleSubmission(req: Request, res: Response): Promise<void> {
   const parsed = appointmentSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid appointment details.', details: parsed.error.flatten().fieldErrors });
+    return;
+  }
+
+  if (!isWithinClinicHours(parsed.data.appointmentDate, parsed.data.timeSlot)) {
+    res.status(400).json({ error: 'No appointment can be booked at that time.' });
     return;
   }
 

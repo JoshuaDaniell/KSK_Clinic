@@ -25,7 +25,6 @@ const COLUMNS: Array<{ header: string; key: keyof AppointmentExcelEntry; width: 
   { header: 'Phone Number', key: 'phoneNumber', width: 18 },
   { header: 'Age', key: 'age', width: 8 },
   { header: 'Gender', key: 'gender', width: 18 },
-  { header: 'Service', key: 'service', width: 32 },
   { header: 'Appointment Date', key: 'appointmentDate', width: 18 },
   { header: 'Time Slot', key: 'timeSlot', width: 12 },
   { header: 'Reason', key: 'reason', width: 40 },
@@ -50,15 +49,27 @@ export function formatSubmittedAt(value: string): string {
     return sanitizeCellText(value);
   }
 
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const year = date.getFullYear();
-  const hours24 = date.getHours();
-  const period = hours24 >= 12 ? 'PM' : 'AM';
-  const hours12 = String(hours24 % 12 || 12).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  }).formatToParts(date);
 
-  return `${day}/${month}/${year}, ${hours12}:${minutes} ${period}`;
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? '';
+
+  const day = get('day');
+  const month = get('month');
+  const year = get('year');
+  const hour = get('hour');
+  const minute = get('minute');
+  const dayPeriod = get('dayPeriod').toUpperCase();
+
+  return `${day}/${month}/${year}, ${hour}:${minute} ${dayPeriod}`;
 }
 
 function styleHeaderRow(worksheet: ExcelJS.Worksheet): void {
@@ -104,7 +115,6 @@ async function writeEntryToWorkbook(entry: AppointmentExcelEntry): Promise<strin
     phoneNumber: sanitizeCellText(entry.phoneNumber),
     age: entry.age,
     gender: sanitizeCellText(entry.gender),
-    service: sanitizeCellText(entry.service),
     appointmentDate: sanitizeCellText(entry.appointmentDate),
     timeSlot: sanitizeCellText(entry.timeSlot),
     reason: sanitizeCellText(entry.reason),
