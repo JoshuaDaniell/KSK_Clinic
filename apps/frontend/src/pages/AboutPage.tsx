@@ -185,13 +185,24 @@ export function AboutPage() {
               />
             </div>
             <p className="about-growth-showcase__desc">
-              Founded in Avadi in 2024 as a 500 sq. ft. outpatient clinic, K.S.K
-              Orthocare Clinic has expanded by 2026 into a 2,000 sq. ft.
-              orthopaedic and multispeciality centre trusted by families across
-              Chennai. Bringing together TNMC-registered specialists, on-site
-              X-Ray, ECG, and bone density diagnostics, and structured
-              physiotherapy under one roof, we remain committed to
-              non-operative recovery first and patient-centric care.
+              Founded in Avadi in 2024 as a{' '}
+              <span className="about-growth-showcase__highlight">
+                500 sq. ft. outpatient clinic
+              </span>
+              , K.S.K Orthocare Clinic has expanded by 2026 into a{' '}
+              <span className="about-growth-showcase__highlight">
+                2,000 sq. ft. orthopaedic and multispeciality centre
+              </span>{' '}
+              trusted by families across Chennai. Bringing together{' '}
+              <span className="about-growth-showcase__highlight">
+                TNMC-registered specialists, on-site X-Ray, ECG, and bone density
+                diagnostics, and structured physiotherapy
+              </span>{' '}
+              under one roof, we remain committed to{' '}
+              <span className="about-growth-showcase__highlight">
+                non-operative recovery first and patient-centric care
+              </span>
+              .
             </p>
           </div>
         </div>
