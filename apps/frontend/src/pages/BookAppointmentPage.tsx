@@ -208,10 +208,10 @@ export function BookAppointmentPage() {
     if (!confirmedBooking) return;
     const appt = confirmedBooking.appointment;
     const lines = [
-      'K.S.K ORTHOCARE CLINIC - DEVELOPMENT TEST RECEIPT',
-      '======================================================',
+      'K.S.K ORTHOCARE CLINIC - APPOINTMENT RECEIPT',
+      '============================================',
       `Reference ID     : ${appt.referenceId}`,
-      'Current Status   : Development test only; appointment not confirmed',
+      'Current Status   : Request received; pending clinic confirmation',
       `Patient Name     : ${appt.patientName}`,
       `Mobile Number    : ${appt.mobileNumber}`,
       `Doctor           : ${appt.doctorName}`,
@@ -277,15 +277,15 @@ export function BookAppointmentPage() {
                         marginBottom: '0.2rem',
                       }}
                     >
-                      Your Appointment Request Was Received for Testing
+                      Your Appointment Request Was Received
                     </h2>
                     <p style={{ fontSize: 'var(--text-sm)', margin: 0, color: 'var(--color-steel)' }}>
-                      This is a development test acknowledgement only. Your request has not been sent to the clinic or HMS.
+                      Thank you. Our clinic team will review your request and confirm your appointment shortly.
                     </p>
                   </div>
                 </div>
 
-                <span className="status-badge">Development Test</span>
+                <span className="status-badge">Request Received</span>
               </div>
 
               <div className="summary-table" style={{ marginTop: '1.25rem' }}>
