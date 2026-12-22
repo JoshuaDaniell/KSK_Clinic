@@ -238,7 +238,7 @@ export async function loadHealthInsights(): Promise<{
           ? catRes.categories
           : buildCategoriesFromPosts(detailedPosts);
       sessionCache = {
-        expiresAt: Date.now() + 5 * 60 * 1000,
+        expiresAt: Date.now() + 60 * 1000,
         categories,
         posts: detailedPosts,
       };
@@ -254,7 +254,7 @@ export async function loadHealthInsights(): Promise<{
     if (jsonpPosts.length > 0) {
       const categories = buildCategoriesFromPosts(jsonpPosts);
       sessionCache = {
-        expiresAt: Date.now() + 5 * 60 * 1000,
+        expiresAt: Date.now() + 60 * 1000,
         categories,
         posts: jsonpPosts,
       };

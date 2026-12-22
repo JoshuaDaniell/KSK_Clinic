@@ -14,12 +14,14 @@ import { PageHero } from '../components/PageHero';
 import { SectionHeader } from '../components/SectionHeader';
 import { VerifiedNotice } from '../components/VerifiedNotice';
 import {
+  type BlogCategory,
   type BlogPostDetail,
   type BlogPostSummary,
   BLOGGER_BLOG_URL,
   BLOG_CATEGORIES,
   BLOG_POSTS,
 } from '../data/blogs';
+import { loadHealthInsights } from '../lib/bloggerFeed';
 
 const PAGE_SIZE = 9;
 
@@ -34,9 +36,30 @@ function formatPublishedDate(iso: string): string {
 }
 
 export function BlogsPage() {
-  const posts: Array<BlogPostSummary | BlogPostDetail> = BLOG_POSTS;
+  const [posts, setPosts] = useState<Array<BlogPostSummary | BlogPostDetail>>(BLOG_POSTS);
+  const [categories, setCategories] = useState<BlogCategory[]>(BLOG_CATEGORIES);
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
+
+  useEffect(() => {
+    let active = true;
+    loadHealthInsights()
+      .then(({ categories: liveCategories, posts: livePosts }) => {
+        if (!active) return;
+        if (livePosts.length > 0) {
+          setPosts(livePosts);
+        }
+        if (liveCategories.length > 0) {
+          setCategories(liveCategories);
+        }
+      })
+      .catch(() => {
+        // Keep bundled Blogger snapshot on error
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Reset pagination whenever search changes
   useEffect(() => {
@@ -298,7 +321,7 @@ export function BlogsPage() {
           />
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.625rem' }}>
-            {BLOG_CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <button
                 key={`topic-${cat.id}`}
                 type="button"

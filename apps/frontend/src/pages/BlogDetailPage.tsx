@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,6 +17,7 @@ import {
   type BlogPostDetail,
   type BlogPostSummary,
 } from '../data/blogs';
+import { loadHealthInsightBySlug } from '../lib/bloggerFeed';
 
 interface TocHeading {
   id: string;
@@ -44,21 +45,61 @@ function formatDate(iso: string): string {
 export function BlogDetailPage() {
   const { slug } = useParams<{ slug: string }>();
 
-  const post: BlogPostDetail | null = useMemo(
+  const initialPost = useMemo(
     () => (slug ? BLOG_POSTS.find((p) => p.slug === slug) ?? null : null),
     [slug]
   );
 
-  const related: BlogPostSummary[] = useMemo(() => {
-    if (!post) return [];
+  const [post, setPost] = useState<BlogPostDetail | null>(initialPost);
+  const [related, setRelated] = useState<BlogPostSummary[]>(() => {
+    if (!initialPost) return [];
     const sameCategory = BLOG_POSTS.filter(
-      (p) => p.slug !== post.slug && p.categorySlug === post.categorySlug
+      (p) => p.slug !== initialPost.slug && p.categorySlug === initialPost.categorySlug
     );
     const others = BLOG_POSTS.filter(
-      (p) => p.slug !== post.slug && p.categorySlug !== post.categorySlug
+      (p) => p.slug !== initialPost.slug && p.categorySlug !== initialPost.categorySlug
     );
     return [...sameCategory, ...others].slice(0, 3);
-  }, [post]);
+  });
+  const [loading, setLoading] = useState<boolean>(!initialPost && Boolean(slug));
+
+  useEffect(() => {
+    let active = true;
+    if (!slug) {
+      setPost(null);
+      setRelated([]);
+      setLoading(false);
+      return;
+    }
+
+    const fallbackPost = BLOG_POSTS.find((p) => p.slug === slug) ?? null;
+    setPost(fallbackPost);
+    setLoading(!fallbackPost);
+
+    loadHealthInsightBySlug(slug)
+      .then(({ post: livePost, related: liveRelated }) => {
+        if (!active) return;
+        if (livePost) {
+          setPost(livePost);
+          setRelated(liveRelated);
+        } else if (!fallbackPost) {
+          setPost(null);
+          setRelated([]);
+        }
+      })
+      .catch(() => {
+        // Keep fallback post if available
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [slug]);
 
   useEffect(() => {
     if (!post) return;
@@ -108,6 +149,30 @@ export function BlogDetailPage() {
 
     return { blocks: parsedBlocks, toc: headings };
   }, [post]);
+
+  if (loading && !post) {
+    return (
+      <>
+        <PageHero
+          title="Loading Article..."
+          subtitle="Fetching the latest article from K.S.K Orthocare Clinic Blog."
+          breadcrumbs={[
+            { label: 'Health Insights', to: '/blogs' },
+            { label: 'Loading' },
+          ]}
+        />
+        <section className="section section--alabaster">
+          <div className="container">
+            <div className="card" style={{ maxWidth: '560px' }}>
+              <p style={{ fontSize: 'var(--text-sm)', margin: 0 }}>
+                Loading article content...
+              </p>
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  }
 
   if (!post) {
     return (

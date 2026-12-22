@@ -53,7 +53,20 @@ interface RawBloggerPost {
   images?: Array<{ url: string }>;
 }
 
-let cachedData: { expiresAt: number; blogId: string; posts: BloggerPostDto[] } | null = null;
+let cachedData: { expiresAt: number; blogId: string | null; posts: BloggerPostDto[] } | null = null;
+
+const CACHE_TTL_MS = 60 * 1000;
+
+interface PublicFeedEntry {
+  id?: { $t?: string };
+  published?: { $t?: string };
+  title?: { $t?: string };
+  content?: { $t?: string };
+  author?: Array<{ name?: { $t?: string } }>;
+  category?: Array<{ term?: string }>;
+  link?: Array<{ rel?: string; href?: string }>;
+  media$thumbnail?: { url?: string };
+}
 
 function decodeHtmlEntities(input: string): string {
   return input
@@ -189,65 +202,126 @@ export function isBloggerConfigured(): boolean {
   return Boolean(env.BLOGGER_API_KEY && (env.BLOGGER_BLOG_ID || env.BLOGGER_BLOG_URL));
 }
 
-export async function fetchBloggerPosts(): Promise<BloggerPostDto[]> {
-  if (!env.BLOGGER_API_KEY) return [];
-  if (cachedData && Date.now() < cachedData.expiresAt) {
-    return cachedData.posts;
-  }
-
-  const blogId = await resolveBlogId();
-  if (!blogId) return [];
-
-  const postsUrl = new URL(`https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(blogId)}/posts`);
-  postsUrl.searchParams.set('key', env.BLOGGER_API_KEY);
-  postsUrl.searchParams.set('fetchImages', 'true');
-  postsUrl.searchParams.set('fetchBodies', 'true');
-  postsUrl.searchParams.set('maxResults', '50');
-
-  const res = await fetch(postsUrl.toString(), { signal: AbortSignal.timeout(8000) });
+async function fetchPublicBloggerJsonFeed(): Promise<BloggerPostDto[]> {
+  const baseUrl = env.BLOGGER_BLOG_URL.replace(/\/$/, '');
+  const feedUrl = `${baseUrl}/feeds/posts/default?alt=json&max-results=50`;
+  const res = await fetch(feedUrl, { signal: AbortSignal.timeout(8000) });
   if (!res.ok) {
-    throw new Error(`Blogger API returned HTTP ${res.status}`);
+    throw new Error(`Blogger public feed returned HTTP ${res.status}`);
   }
 
-  const payload = (await res.json()) as { items?: RawBloggerPost[] };
-  const items = payload.items ?? [];
+  const payload = (await res.json()) as { feed?: { entry?: PublicFeedEntry[] } };
+  const entries = payload.feed?.entry ?? [];
 
-  const mapped: BloggerPostDto[] = items.map((raw, idx) => {
-    const cleanTitle = decodeHtmlEntities(raw.title).trim();
+  return entries.map((entry, idx) => {
+    const cleanTitle = decodeHtmlEntities(entry.title?.$t ?? 'KSK OrthoCare Health Insight').trim();
+    const altLink = entry.link?.find((l) => l.rel === 'alternate')?.href ?? env.BLOGGER_BLOG_URL;
     const { content, excerpt } = convertBloggerHtmlToStructuredText(
-      raw.content ?? '',
+      entry.content?.$t ?? '',
       cleanTitle
     );
     const words = content.trim().split(/\s+/).filter(Boolean).length;
-    const category = classifyPost(cleanTitle, raw.labels);
-    const slug = extractSlugFromUrl(raw.url, cleanTitle);
+    const labels = (entry.category ?? []).map((c) => c.term ?? '').filter(Boolean);
+    const category = classifyPost(cleanTitle, labels);
+    const slug = extractSlugFromUrl(altLink, cleanTitle);
+    const imgMatch = (entry.content?.$t ?? '').match(/<img[^>]+src=["']([^"']+)["']/i);
+    const featuredImage =
+      upgradeBloggerImageUrl(entry.media$thumbnail?.url) ||
+      upgradeBloggerImageUrl(imgMatch?.[1]);
 
     return {
       id: idx + 1,
-      externalId: raw.id,
+      externalId: entry.id?.$t ?? `${idx + 1}`,
       title: cleanTitle,
       slug,
       excerpt,
       content,
-      featuredImage: extractHeroImage(raw),
+      featuredImage,
       imageAlt: cleanTitle,
-      keywords: [category.name, ...(raw.labels ?? []), 'K.S.K Orthocare'],
+      keywords: [category.name, ...labels, 'K.S.K Orthocare'],
       categoryId: category.id,
       categoryName: category.name,
       categorySlug: category.slug,
-      authorName: raw.author?.displayName || 'KSK OrthoCare Clinic',
+      authorName: entry.author?.[0]?.name?.$t || 'KSK OrthoCare Clinic',
       readingTimeMinutes: Math.max(2, Math.ceil(words / 200)),
       isFeatured: idx === 0,
       isSample: false,
-      externalUrl: raw.url,
+      externalUrl: altLink,
       seoTitle: `${cleanTitle} | K.S.K Orthocare Clinic`,
       seoDescription: excerpt,
-      publishedAt: raw.published,
+      publishedAt: entry.published?.$t ?? new Date().toISOString(),
     };
   });
+}
+
+export async function fetchBloggerPosts(): Promise<BloggerPostDto[]> {
+  if (cachedData && Date.now() < cachedData.expiresAt) {
+    return cachedData.posts;
+  }
+
+  let mapped: BloggerPostDto[] = [];
+  let blogId: string | null = cachedData?.blogId ?? null;
+
+  if (env.BLOGGER_API_KEY) {
+    try {
+      blogId = await resolveBlogId();
+      if (blogId) {
+        const postsUrl = new URL(`https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(blogId)}/posts`);
+        postsUrl.searchParams.set('key', env.BLOGGER_API_KEY);
+        postsUrl.searchParams.set('fetchImages', 'true');
+        postsUrl.searchParams.set('fetchBodies', 'true');
+        postsUrl.searchParams.set('maxResults', '50');
+
+        const res = await fetch(postsUrl.toString(), { signal: AbortSignal.timeout(8000) });
+        if (res.ok) {
+          const payload = (await res.json()) as { items?: RawBloggerPost[] };
+          const items = payload.items ?? [];
+          mapped = items.map((raw, idx) => {
+            const cleanTitle = decodeHtmlEntities(raw.title).trim();
+            const { content, excerpt } = convertBloggerHtmlToStructuredText(
+              raw.content ?? '',
+              cleanTitle
+            );
+            const words = content.trim().split(/\s+/).filter(Boolean).length;
+            const category = classifyPost(cleanTitle, raw.labels);
+            const slug = extractSlugFromUrl(raw.url, cleanTitle);
+
+            return {
+              id: idx + 1,
+              externalId: raw.id,
+              title: cleanTitle,
+              slug,
+              excerpt,
+              content,
+              featuredImage: extractHeroImage(raw),
+              imageAlt: cleanTitle,
+              keywords: [category.name, ...(raw.labels ?? []), 'K.S.K Orthocare'],
+              categoryId: category.id,
+              categoryName: category.name,
+              categorySlug: category.slug,
+              authorName: raw.author?.displayName || 'KSK OrthoCare Clinic',
+              readingTimeMinutes: Math.max(2, Math.ceil(words / 200)),
+              isFeatured: idx === 0,
+              isSample: false,
+              externalUrl: raw.url,
+              seoTitle: `${cleanTitle} | K.S.K Orthocare Clinic`,
+              seoDescription: excerpt,
+              publishedAt: raw.published,
+            };
+          });
+        }
+      }
+    } catch {
+      // Fall through to public Blogger JSON feed
+    }
+  }
+
+  if (mapped.length === 0) {
+    mapped = await fetchPublicBloggerJsonFeed();
+  }
 
   cachedData = {
-    expiresAt: Date.now() + 5 * 60 * 1000,
+    expiresAt: Date.now() + CACHE_TTL_MS,
     blogId,
     posts: mapped,
   };
