@@ -169,7 +169,7 @@ export function BlogsPage() {
                 <h2 className="blog-featured-card__title">{featuredPost.title}</h2>
                 <p className="blog-featured-card__excerpt">{featuredPost.excerpt}</p>
 
-                <div className="blog-meta-row" style={{ marginBottom: '1.375rem' }}>
+                <div className="blog-meta-row" style={{ marginBottom: '1.125rem' }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
                     <Calendar size={13} aria-hidden="true" />
                     <span>{formatPublishedDate(featuredPost.publishedAt)}</span>
