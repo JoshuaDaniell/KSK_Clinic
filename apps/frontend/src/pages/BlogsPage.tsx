@@ -21,6 +21,7 @@ import {
   BLOG_CATEGORIES,
   BLOG_POSTS,
 } from '../data/blogs';
+import { stripHtmlTags } from '../lib/blogContent';
 import { loadHealthInsights } from '../lib/bloggerFeed';
 
 const PAGE_SIZE = 9;
@@ -73,7 +74,7 @@ export function BlogsPage() {
       const keywordMatch = post.keywords?.some((kw) => kw.toLowerCase().includes(q)) ?? false;
       const contentMatch =
         'content' in post && typeof post.content === 'string'
-          ? post.content.toLowerCase().includes(q)
+          ? stripHtmlTags(post.content).toLowerCase().includes(q)
           : false;
 
       return (

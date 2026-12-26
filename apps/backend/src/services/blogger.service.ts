@@ -93,67 +93,106 @@ function stripTags(html: string): string {
 
 function upgradeBloggerImageUrl(url: string | null | undefined): string | null {
   if (!url) return null;
-  return url.replace(/\/s\d+(-c)?\//i, '/s1200/').replace(/=s\d+(-c)?$/i, '=s1200');
+  return url
+    .replace(/\/s\d+(?:-[a-z0-9]+)*\//i, '/s1200/')
+    .replace(/=s\d+(?:-[a-z0-9]+)*$/i, '=s1200');
 }
 
 function extractHeroImage(raw: RawBloggerPost): string | null {
-  if (raw.images && raw.images.length > 0 && raw.images[0].url) {
-    return upgradeBloggerImageUrl(raw.images[0].url);
-  }
   if (raw.content) {
     const match = raw.content.match(/<img[^>]+src=["']([^"']+)["']/i);
     if (match?.[1]) {
       return upgradeBloggerImageUrl(match[1]);
     }
   }
+  if (raw.images && raw.images.length > 0 && raw.images[0].url) {
+    return upgradeBloggerImageUrl(raw.images[0].url);
+  }
   return null;
+}
+
+function sanitizeBloggerHtmlServer(html: string, postTitle: string): string {
+  let cleaned = html
+    // Remove dangerous or non-content elements
+    .replace(/<(script|style|iframe|object|embed|noscript|svg|math)[\s\S]*?<\/\1>/gi, '')
+    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/href\s*=\s*["']\s*(?:javascript|vbscript|data):[^"']*["']/gi, 'href="#"')
+    .replace(/src\s*=\s*["']\s*(?:javascript|vbscript|data):[^"']*["']/gi, '')
+    // Upgrade Blogger inline image URLs to high resolution
+    .replace(
+      /(<img[^>]+src=["'])([^"']+)(["'][^>]*>)/gi,
+      (_m, prefix: string, src: string, suffix: string) =>
+        `${prefix}${upgradeBloggerImageUrl(src) ?? src}${suffix}`
+    )
+    // Strip Blogger inline image sizing/border/style attributes so CSS handles responsiveness
+    .replace(
+      /<img\b([^>]*?)\s*\/?>/gi,
+      (_m, attrs: string) => {
+        const cleanAttrs = attrs
+          .replace(/\s+(?:width|height|border|style|data-original-width|data-original-height|imageanchor)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+          .replace(/\s*\/\s*$/, '')
+          .trim();
+        return `<img ${cleanAttrs} loading="lazy" decoding="async" />`;
+      }
+    )
+    // Remove Blogger inline style attributes and spans/fonts so website typography applies consistently
+    .replace(/\s+(?:style|class|dir|lang|imageanchor)\s*=\s*(?:"[^"]*"|'[^']*')/gi, '')
+    .replace(/<\/?(?:span|font)\b[^>]*>/gi, '')
+    // Unwrap Blogger lightbox anchors wrapping only an <img>
+    .replace(
+      /<a\b[^>]*href=["'][^"']*(?:googleusercontent\.com|bp\.blogspot\.com|\.(?:png|jpe?g|webp|gif)(?:\?[^"']*)?)["'][^>]*>\s*(<img\b[^>]*\/?>)\s*<\/a>/gi,
+      '$1'
+    )
+    // Unwrap <li><p>...</p></li> so bullets/numbers align cleanly
+    .replace(/<li\b[^>]*>\s*<p\b[^>]*>([\s\S]*?)<\/p>\s*<\/li>/gi, '<li>$1</li>')
+    // Remove empty spacer paragraphs
+    .replace(/<p\b[^>]*>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/gi, '');
+
+  // Drop duplicate leading <h1> when it matches the post title
+  cleaned = cleaned.replace(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i, (_full, inner: string) => {
+    const headingText = stripTags(inner).toLowerCase();
+    const normalizedTitle = postTitle.toLowerCase();
+    if (
+      normalizedTitle &&
+      (headingText === normalizedTitle ||
+        headingText.includes(normalizedTitle.slice(0, 18)) ||
+        normalizedTitle.includes(headingText.slice(0, 18)))
+    ) {
+      return '';
+    }
+    return `<h2>${inner}</h2>`;
+  });
+
+  // Map any remaining <h1> to <h2>
+  cleaned = cleaned.replace(/<h1\b[^>]*>/gi, '<h2>').replace(/<\/h1>/gi, '</h2>');
+
+  // Remove empty wrapper divs/strong tags around images and wrap standalone images cleanly
+  cleaned = cleaned
+    .replace(/<div\b[^>]*>(?:\s|&nbsp;)*(<img\b[^>]*\/?>)(?:\s|&nbsp;)*<\/div>/gi, '$1')
+    .replace(/<strong\b[^>]*>(?:\s|&nbsp;)*(<img\b[^>]*\/?>)(?:\s|&nbsp;)*<\/strong>/gi, '$1')
+    .replace(/<div\b[^>]*>(?:\s|&nbsp;)*(<img\b[^>]*\/?>)(?:\s|&nbsp;)*<\/div>/gi, '$1')
+    .replace(/<img\b[^>]*\/?>/gi, (imgTag) => {
+      const isPortrait = /ksk(?:%20|\s|_|-)*doc/i.test(imgTag);
+      const cls = isPortrait
+        ? 'article-inline-figure article-inline-figure--portrait'
+        : 'article-inline-figure';
+      return `<figure class="${cls}">${imgTag}</figure>`;
+    });
+
+  return cleaned.trim();
 }
 
 function convertBloggerHtmlToStructuredText(html: string, postTitle: string): {
   content: string;
   excerpt: string;
 } {
-  // Remove Blogger inline image separator blocks (hero image already renders cleanly at top)
-  const withoutSeparators = html
-    .replace(/<div[^>]*class=["'][^"']*separator[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, '\n')
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?<\/style>/gi, '');
+  const content = sanitizeBloggerHtmlServer(html, postTitle);
 
-  const blocks: string[] = [];
-  const blockRegex = /<(h1|h2|h3|h4|p|li)[^>]*>([\s\S]*?)<\/\1>/gi;
-  let match: RegExpExecArray | null;
-  let skippedDuplicateTitle = false;
-
-  while ((match = blockRegex.exec(withoutSeparators)) !== null) {
-    const tag = match[1].toLowerCase();
-    const text = stripTags(match[2]);
-    if (!text) continue;
-
-    if (tag === 'h1' && !skippedDuplicateTitle) {
-      skippedDuplicateTitle = true;
-      if (text.toLowerCase().includes(postTitle.slice(0, 18).toLowerCase())) {
-        continue;
-      }
-      blocks.push(`## ${text}`);
-      continue;
-    }
-
-    if (tag === 'h2' || tag === 'h1') {
-      blocks.push(`## ${text}`);
-    } else if (tag === 'h3' || tag === 'h4') {
-      blocks.push(`### ${text}`);
-    } else if (tag === 'li') {
-      blocks.push(`- ${text}`);
-    } else {
-      blocks.push(text);
-    }
-  }
-
-  const content = blocks.join('\n\n') || stripTags(withoutSeparators);
-  const firstParagraph = blocks.find(
-    (b) => !b.startsWith('#') && !b.startsWith('-') && b.length > 55
-  );
-  const rawExcerpt = firstParagraph || stripTags(withoutSeparators);
+  const paraMatches = [...content.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)];
+  const firstParagraph = paraMatches
+    .map((m) => stripTags(m[1]))
+    .find((t) => t.length > 55);
+  const rawExcerpt = firstParagraph || stripTags(content);
   const excerpt =
     rawExcerpt.length > 195
       ? `${rawExcerpt.slice(0, 192).replace(/\s+\S*$/, '')}...`
@@ -220,14 +259,14 @@ async function fetchPublicBloggerJsonFeed(): Promise<BloggerPostDto[]> {
       entry.content?.$t ?? '',
       cleanTitle
     );
-    const words = content.trim().split(/\s+/).filter(Boolean).length;
+    const words = stripTags(content).split(/\s+/).filter(Boolean).length;
     const labels = (entry.category ?? []).map((c) => c.term ?? '').filter(Boolean);
     const category = classifyPost(cleanTitle, labels);
     const slug = extractSlugFromUrl(altLink, cleanTitle);
     const imgMatch = (entry.content?.$t ?? '').match(/<img[^>]+src=["']([^"']+)["']/i);
     const featuredImage =
-      upgradeBloggerImageUrl(entry.media$thumbnail?.url) ||
-      upgradeBloggerImageUrl(imgMatch?.[1]);
+      upgradeBloggerImageUrl(imgMatch?.[1]) ||
+      upgradeBloggerImageUrl(entry.media$thumbnail?.url);
 
     return {
       id: idx + 1,
@@ -282,7 +321,7 @@ export async function fetchBloggerPosts(): Promise<BloggerPostDto[]> {
               raw.content ?? '',
               cleanTitle
             );
-            const words = content.trim().split(/\s+/).filter(Boolean).length;
+            const words = stripTags(content).split(/\s+/).filter(Boolean).length;
             const category = classifyPost(cleanTitle, raw.labels);
             const slug = extractSlugFromUrl(raw.url, cleanTitle);
 

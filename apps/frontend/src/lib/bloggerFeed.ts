@@ -6,6 +6,11 @@ import {
   type BlogPostDetail,
 } from '../data/blogs';
 import { api } from './api';
+import {
+  prepareArticleHtml,
+  stripHtmlTags,
+  upgradeBloggerImageUrl,
+} from './blogContent';
 
 interface JsonpEntry {
   id?: { $t?: string };
@@ -37,15 +42,26 @@ function decodeHtml(input: string): string {
   return txt.value.replace(/\u00A0/g, ' ');
 }
 
-function stripTags(html: string): string {
-  return decodeHtml(html.replace(/<[^>]*>/g, ' '))
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+function extractExcerptFromHtml(sanitizedHtml: string): string {
+  if (typeof document !== 'undefined') {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = sanitizedHtml;
+    const paragraphs = Array.from(tmp.querySelectorAll('p'));
+    const firstPara = paragraphs
+      .map((p) => (p.textContent || '').replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim())
+      .find((t) => t.length > 55);
+    const rawExcerpt =
+      firstPara ||
+      (tmp.textContent || '').replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
+    return rawExcerpt.length > 195
+      ? `${rawExcerpt.slice(0, 192).replace(/\s+\S*$/, '')}...`
+      : rawExcerpt;
+  }
 
-function upgradeBloggerImageUrl(url: string | null | undefined): string | null {
-  if (!url) return null;
-  return url.replace(/\/s\d+(-c)?\//i, '/s1200/').replace(/=s\d+(-c)?$/i, '=s1200');
+  const rawExcerpt = stripHtmlTags(sanitizedHtml);
+  return rawExcerpt.length > 195
+    ? `${rawExcerpt.slice(0, 192).replace(/\s+\S*$/, '')}...`
+    : rawExcerpt;
 }
 
 function convertBloggerHtml(html: string, title: string): {
@@ -56,50 +72,9 @@ function convertBloggerHtml(html: string, title: string): {
   const imgMatch = html.match(/<img[^>]+src=["']([^"']+)["']/i);
   const firstImage = imgMatch?.[1] ? upgradeBloggerImageUrl(imgMatch[1]) : null;
 
-  const cleaned = html
-    .replace(/<div[^>]*class=["'][^"']*separator[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, '\n')
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?<\/style>/gi, '');
-
-  const blocks: string[] = [];
-  const blockRegex = /<(h1|h2|h3|h4|p|li)[^>]*>([\s\S]*?)<\/\1>/gi;
-  let match: RegExpExecArray | null;
-  let skippedH1 = false;
-
-  while ((match = blockRegex.exec(cleaned)) !== null) {
-    const tag = match[1].toLowerCase();
-    const text = stripTags(match[2]);
-    if (!text) continue;
-
-    if (tag === 'h1' && !skippedH1) {
-      skippedH1 = true;
-      if (text.toLowerCase().includes(title.slice(0, 16).toLowerCase())) {
-        continue;
-      }
-      blocks.push(`## ${text}`);
-      continue;
-    }
-
-    if (tag === 'h2' || tag === 'h1') {
-      blocks.push(`## ${text}`);
-    } else if (tag === 'h3' || tag === 'h4') {
-      blocks.push(`### ${text}`);
-    } else if (tag === 'li') {
-      blocks.push(`- ${text}`);
-    } else {
-      blocks.push(text);
-    }
-  }
-
-  const content = blocks.join('\n\n') || stripTags(cleaned);
-  const firstPara = blocks.find(
-    (b) => !b.startsWith('#') && !b.startsWith('-') && b.length > 55
-  );
-  const rawExcerpt = firstPara || stripTags(cleaned);
-  const excerpt =
-    rawExcerpt.length > 195
-      ? `${rawExcerpt.slice(0, 192).replace(/\s+\S*$/, '')}...`
-      : rawExcerpt;
+  const { html: sanitizedHtml } = prepareArticleHtml(html, title);
+  const content = sanitizedHtml || html;
+  const excerpt = extractExcerptFromHtml(content);
 
   return { content, excerpt, firstImage };
 }
@@ -165,8 +140,8 @@ function fetchPublicBloggerJsonp(): Promise<BlogPostDetail[]> {
         const html = entry.content?.$t ?? '';
         const { content, excerpt, firstImage } = convertBloggerHtml(html, title);
         const thumb =
-          upgradeBloggerImageUrl(entry.media$thumbnail?.url) || firstImage;
-        const words = content.trim().split(/\s+/).filter(Boolean).length;
+          firstImage || upgradeBloggerImageUrl(entry.media$thumbnail?.url);
+        const words = stripHtmlTags(content).split(/\s+/).filter(Boolean).length;
 
         return {
           id: idx + 1,

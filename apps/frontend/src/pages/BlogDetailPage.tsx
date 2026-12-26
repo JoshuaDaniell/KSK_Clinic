@@ -17,20 +17,8 @@ import {
   type BlogPostDetail,
   type BlogPostSummary,
 } from '../data/blogs';
+import { prepareArticleHtml } from '../lib/blogContent';
 import { loadHealthInsightBySlug } from '../lib/bloggerFeed';
-
-interface TocHeading {
-  id: string;
-  text: string;
-  level: 2 | 3;
-}
-
-function slugifyHeading(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
 
 function formatDate(iso: string): string {
   const date = new Date(iso);
@@ -110,44 +98,16 @@ export function BlogDetailPage() {
     };
   }, [post]);
 
-  const { blocks, toc } = useMemo(() => {
-    if (!post) return { blocks: [], toc: [] as TocHeading[] };
-    const lines = post.content.split(/\r?\n/);
-    const parsedBlocks: Array<
-      | { type: 'h2' | 'h3'; text: string; id: string }
-      | { type: 'ul'; items: string[] }
-      | { type: 'p'; text: string }
-    > = [];
-    const headings: TocHeading[] = [];
-
-    for (const rawLine of lines) {
-      const line = rawLine.trim();
-      if (!line) continue;
-
-      if (line.startsWith('### ')) {
-        const text = line.slice(4).trim();
-        const id = slugifyHeading(text);
-        headings.push({ id, text, level: 3 });
-        parsedBlocks.push({ type: 'h3', text, id });
-      } else if (line.startsWith('## ')) {
-        const text = line.slice(3).trim();
-        const id = slugifyHeading(text);
-        headings.push({ id, text, level: 2 });
-        parsedBlocks.push({ type: 'h2', text, id });
-      } else if (line.startsWith('- ')) {
-        const itemText = line.slice(2).trim();
-        const prev = parsedBlocks[parsedBlocks.length - 1];
-        if (prev && prev.type === 'ul') {
-          prev.items.push(itemText);
-        } else {
-          parsedBlocks.push({ type: 'ul', items: [itemText] });
-        }
-      } else {
-        parsedBlocks.push({ type: 'p', text: line });
-      }
+  const { articleHtml, toc, hasInlineImages } = useMemo(() => {
+    if (!post) {
+      return { articleHtml: '', toc: [], hasInlineImages: false };
     }
-
-    return { blocks: parsedBlocks, toc: headings };
+    const prepared = prepareArticleHtml(post.content, post.title);
+    return {
+      articleHtml: prepared.html,
+      toc: prepared.toc,
+      hasInlineImages: prepared.hasInlineImages,
+    };
   }, [post]);
 
   if (loading && !post) {
@@ -221,7 +181,7 @@ export function BlogDetailPage() {
         <div className="container article-layout">
           <div>
             <article className="article-paper">
-              {post.featuredImage && (
+              {post.featuredImage && !hasInlineImages && (
                 <img
                   src={post.featuredImage}
                   alt={post.imageAlt || post.title}
@@ -257,42 +217,10 @@ export function BlogDetailPage() {
                   </div>
                 )}
 
-                {blocks.map((block, index) => {
-                  if (block.type === 'h2') {
-                    return (
-                      <h2 key={`${block.id}-${index}`} id={block.id}>
-                        {block.text}
-                      </h2>
-                    );
-                  }
-                  if (block.type === 'h3') {
-                    return (
-                      <h3 key={`${block.id}-${index}`} id={block.id}>
-                        {block.text}
-                      </h3>
-                    );
-                  }
-                  if (block.type === 'ul') {
-                    return (
-                      <ul
-                        key={`ul-${index}`}
-                        style={{
-                          paddingLeft: '1.35rem',
-                          marginBottom: '1.15rem',
-                          display: 'grid',
-                          gap: '0.45rem',
-                          color: 'var(--color-ink)',
-                          lineHeight: 1.7,
-                        }}
-                      >
-                        {block.items.map((item, idx) => (
-                          <li key={idx}>{item}</li>
-                        ))}
-                      </ul>
-                    );
-                  }
-                  return <p key={`p-${index}`}>{block.text}</p>;
-                })}
+                <div
+                  className="article-body-content"
+                  dangerouslySetInnerHTML={{ __html: articleHtml }}
+                />
 
                 {post.externalUrl && (
                   <div
